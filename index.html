@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Prato</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Prato">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%234a9138%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%2211.1%204%22%20transform%3D%22rotate%28-83%2016%2016%29%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%224.6%22%20fill%3D%22%234a9138%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{color-scheme:light dark;--bg:#f4f6fa;--surface:#fff;--fill:#ebeef4;--line:#e0e5ec;--ink:#131a24;--soft:#566171;--accent:#0b63ce;--onAccent:#fff;--accentTint:#e3eefb;--water:#0f7461;--waterTint:#dcf2ec;--move:#b3480d;--moveTint:#fcebdf;--bad:#b3261e;--bar:#ffffffd9;font:400 17px/1.45 -apple-system,BlinkMacSystemFont,system-ui,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
@@ -200,7 +203,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflo
 dialog::backdrop{background:#0006}
 dialog h3{margin:20px 0 2px;font-size:1.02rem;font-weight:650}
 dialog .head{align-items:center;margin:0}
-dialog [data-reassess]{width:100%;background:var(--accentTint);color:var(--accent)}
+dialog [data-reassess],dialog .wideBtn{width:100%;background:var(--accentTint);color:var(--accent)}
 .invite{grid-column:1/-1;background:var(--accentTint)}
 .invite p{margin-top:5px;max-width:62ch}
 .invite [data-reassess]{background:var(--accent);color:var(--onAccent)}
@@ -210,6 +213,13 @@ dialog [data-reassess]{width:100%;background:var(--accentTint);color:var(--accen
 .themes .choice{flex-direction:column;justify-content:center;gap:8px;padding:14px 6px 12px;text-align:center}
 .themes .choice input{position:absolute;opacity:0;width:1px;height:1px}
 .swatch{width:42px;height:42px;border-radius:50%;border:9px solid var(--swatch);background:var(--dot);background-clip:padding-box}
+.invite .main{background:var(--accent);color:var(--onAccent)}
+.steps{margin:16px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;counter-increment:s;min-height:34px;padding:4px 0 16px 46px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accentTint);color:var(--accent);font-weight:700}
+.steps .ico{width:22px;height:22px;vertical-align:-5px;color:var(--accent)}
+.steps button{margin-top:8px;background:var(--accentTint);color:var(--accent)}
+dialog>button.wide{width:100%}
 </style>
 <script>try{const t=localStorage.getItem('prato-tema');if(['ceu','pessego','grafite'].includes(t))document.documentElement.dataset.theme=t;}catch{}</script>
 </head>
@@ -223,7 +233,9 @@ dialog [data-reassess]{width:100%;background:var(--accentTint);color:var(--accen
 </section>
 <main>
 <section id="daily" aria-label="Diário">
-<section class="card invite" id="invite" aria-labelledby="inviteTitle" hidden><h2 id="inviteTitle">Faça sua reavaliação</h2><p>O app agora calcula suas metas e sugere um cardápio para você. Responda a cinco perguntas e confira tudo antes de salvar. Seus registros continuam aqui.</p><div class="row formActions"><button type="button" data-reassess>Fazer reavaliação</button><button type="button" class="textBtn" id="inviteLater">Agora não</button></div></section>
+<section class="card invite" id="installCard" aria-labelledby="installCardTitle" hidden><h2 id="installCardTitle">Deixe o Prato na tela inicial</h2><p>Ele abre com um toque, como os outros aplicativos do celular. É rápido e não precisa de loja.</p><div class="row formActions"><button type="button" class="main" data-install>Adicionar</button><button type="button" class="textBtn" id="installDone">Já adicionei</button><button type="button" class="textBtn" id="installLater">Agora não</button></div></section>
+<section class="card invite" id="bringCard" aria-labelledby="bringCardTitle" hidden><h2 id="bringCardTitle">Você já usava o Prato no navegador?</h2><p>Traga seus registros para cá e continue de onde parou.</p><div class="row formActions"><button type="button" class="main" data-bring>Trazer registros</button><button type="button" class="textBtn" id="bringSkip">Começar do zero</button></div></section>
+<section class="card invite" id="invite" aria-labelledby="inviteTitle" hidden><h2 id="inviteTitle">Faça sua reavaliação</h2><p>O app agora calcula suas metas e sugere um cardápio para você. Conte o que você já come, responda a seis perguntas e confira tudo antes de salvar. Seus registros continuam aqui.</p><div class="row formActions"><button type="button" data-reassess>Fazer reavaliação</button><button type="button" class="textBtn" id="inviteLater">Agora não</button></div></section>
 <div class="col">
 <section class="card" aria-label="Resumo do dia">
 <div class="plateRow">
@@ -274,7 +286,7 @@ dialog [data-reassess]{width:100%;background:var(--accentTint);color:var(--accen
 <section id="profile" aria-labelledby="profileTitle" hidden>
 <h2 class="tabheading" id="profileTitle">Cadastro</h2>
 <div class="kcalReview" data-recalc hidden></div>
-<section id="planIntro" class="card"><h2>Monte seu plano alimentar</h2><p class="muted">Responda a cinco perguntas. O app calcula suas metas e sugere um cardápio, que você confere antes de salvar.</p><button type="button" class="accent formActions" id="startGuide">Começar</button></section>
+<section id="planIntro" class="card"><h2>Monte seu plano alimentar</h2><p class="muted">Responda a seis perguntas, incluindo o que você já come. O app calcula suas metas e sugere um cardápio, que você confere antes de salvar.</p><button type="button" class="accent formActions" id="startGuide">Começar</button></section>
 <form id="guide" class="card" novalidate hidden>
 <div class="guideTop"><p class="muted" id="guideStep" aria-live="polite"></p><button type="button" class="textBtn" id="closeGuide">Fechar</button></div><div class="progress" aria-hidden="true"><i id="guideBar"></i></div>
 <fieldset data-step="0"><legend tabindex="-1">Qual é o seu objetivo?</legend><p class="muted">As metas partem daqui.</p><div class="choices"><label class="choice"><input type="radio" name="goal" value="lose"><span><b>Emagrecer</b><small>Aos poucos, sem dieta radical</small></span></label><label class="choice"><input type="radio" name="goal" value="keep"><span><b>Manter o peso</b><small>Comer melhor e manter o equilíbrio</small></span></label><label class="choice"><input type="radio" name="goal" value="gain"><span><b>Ganhar massa</b><small>Um pouco mais de comida, junto com treino de força</small></span></label></div></fieldset>
@@ -287,9 +299,12 @@ dialog [data-reassess]{width:100%;background:var(--accentTint);color:var(--accen
 <fieldset data-step="3" hidden><legend tabindex="-1">Alguma destas situações vale para você?</legend><p class="muted">Usamos só para saber se a sugestão automática é segura. Esta resposta não fica salva.</p><div class="choices"><label class="choice"><input type="checkbox" name="health" value="pregnant"><span><b>Gravidez ou amamentação</b></span></label><label class="choice"><input type="checkbox" name="health" value="diabetes"><span><b>Diabetes ou uso de remédio para glicose</b></span></label><label class="choice"><input type="checkbox" name="health" value="kidney"><span><b>Doença nos rins, no fígado ou no coração</b></span></label><label class="choice"><input type="checkbox" name="health" value="eating"><span><b>Transtorno alimentar, atual ou anterior</b></span></label><label class="choice"><input type="checkbox" name="health" value="other"><span><b>Outra condição que exige dieta</b><small>Inclui cirurgia bariátrica e doença celíaca</small></span></label><label class="choice"><input type="checkbox" name="health" value="none"><span><b>Nenhuma destas</b></span></label></div></fieldset>
 <fieldset data-step="4" hidden><legend tabindex="-1">O que entra no seu prato?</legend><p class="muted">O cardápio só usa o que combina com você.</p>
 <p class="subhead">Alimentação</p><div class="choices"><label class="choice"><input type="radio" name="diet" value="all"><span><b>Como de tudo</b></span></label><label class="choice"><input type="radio" name="diet" value="veg"><span><b>Vegetariana</b></span></label><label class="choice"><input type="radio" name="diet" value="vegan"><span><b>Vegana</b></span></label></div>
-<p class="subhead">Alergias e intolerâncias</p><div class="choices two"><label class="choice"><input type="checkbox" name="avoid" value="lactose"><span><b>Lactose</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="leite"><span><b>Leite</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="gluten"><span><b>Glúten</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="ovo"><span><b>Ovo</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="peixe"><span><b>Peixe</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="soja"><span><b>Soja</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="nozes"><span><b>Amendoim e castanhas</b></span></label></div>
+<p class="subhead">Alergias e intolerâncias</p><div class="choices two"><label class="choice"><input type="checkbox" name="avoid" value="lactose"><span><b>Lactose</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="leite"><span><b>Leite</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="gluten"><span><b>Glúten</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="ovo"><span><b>Ovo</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="peixe"><span><b>Peixe e frutos do mar</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="soja"><span><b>Soja</b></span></label><label class="choice"><input type="checkbox" name="avoid" value="nozes"><span><b>Amendoim e castanhas</b></span></label></div>
 <p class="subhead">Não gosto de</p><div class="choices two"><label class="choice"><input type="checkbox" name="dislikes" value="frango"><span><b>Frango</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="carne"><span><b>Carne vermelha</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="porco"><span><b>Carne de porco</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="peixes"><span><b>Peixe</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="ovos"><span><b>Ovo</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="queijo"><span><b>Queijo</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="iogurte"><span><b>Iogurte</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="feijao"><span><b>Feijão</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="tofu"><span><b>Tofu</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="pts"><span><b>Carne de soja</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="aveia"><span><b>Aveia</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="tapioca"><span><b>Tapioca</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="cuscuz"><span><b>Cuscuz</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="mamao"><span><b>Mamão</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="banana"><span><b>Banana</b></span></label><label class="choice"><input type="checkbox" name="dislikes" value="abacate"><span><b>Abacate</b></span></label></div>
 <label class="field formActions">Refeições por dia<select name="count"><option value="3">3 refeições</option><option value="4">4 refeições</option><option value="5" selected>5 refeições</option><option value="6">6 refeições</option></select></label></fieldset>
+<fieldset data-step="5" hidden><legend tabindex="-1">O que você já come?</legend><p class="muted">Escreva do seu jeito, como num dia comum. O cardápio parte daí, com porções ajustadas às suas metas. Pode deixar em branco o que não souber.</p>
+<div id="habitFields" class="choices"></div>
+<p class="subhead">Na sua rotina</p><div class="choices"><label class="choice"><input type="checkbox" name="style" value="quick"><span><b>Tenho pouco tempo para cozinhar</b></span></label><label class="choice"><input type="checkbox" name="style" value="lunchbox"><span><b>Levo marmita no almoço</b></span></label><label class="choice"><input type="checkbox" name="style" value="budget"><span><b>Preciso gastar pouco</b></span></label></div></fieldset>
 <div id="guideStop" hidden><h2 tabindex="-1">Seu plano precisa de um profissional</h2><p class="formActions" id="guideStopText"></p><p class="muted formActions">Você pode usar o app normalmente para registrar o dia e anotar em Meu plano o que o profissional orientar.</p><button type="button" class="accent formActions" id="manualPlan">Abrir Meu plano</button></div>
 <p id="guideError" class="error" role="alert" hidden></p>
 <div class="row formActions"><button type="button" id="guideBack">Voltar</button><button type="submit" class="accent" id="guideNext">Continuar</button></div>
@@ -329,7 +344,12 @@ dialog [data-reassess]{width:100%;background:var(--accentTint);color:var(--accen
 </div>
 <dialog id="config" aria-labelledby="configTitle"><div class="head"><h2 id="configTitle">Configurações</h2><button type="button" class="textBtn" id="closeConfig">Fechar</button></div>
 <h3 id="themeTitle">Tema</h3><p class="muted">O claro e o escuro seguem o seu aparelho.</p><div class="themes" role="radiogroup" aria-labelledby="themeTitle"><label class="choice"><input type="radio" name="theme" value="ceu"><i class="swatch" style="--swatch:#0b63ce;--dot:#bcd9fb" aria-hidden="true"></i><b>Céu</b></label><label class="choice"><input type="radio" name="theme" value="pessego"><i class="swatch" style="--swatch:#e0695a;--dot:#fcdcd4" aria-hidden="true"></i><b>Pêssego</b></label><label class="choice"><input type="radio" name="theme" value="grafite"><i class="swatch" style="--swatch:#3a3e44;--dot:#d5d7da" aria-hidden="true"></i><b>Grafite</b></label></div>
-<h3>Reavaliação</h3><p class="muted">Atualize seus dados e receba metas e cardápio novos. Seus registros continuam salvos.</p><button type="button" class="formActions" data-reassess>Fazer reavaliação</button></dialog>
+<h3>Reavaliação</h3><p class="muted">Atualize seus dados e receba metas e cardápio novos. Seus registros continuam salvos.</p><button type="button" class="formActions" data-reassess>Fazer reavaliação</button>
+<div id="installRow"><h3>Tela inicial</h3><p class="muted">Abra o Prato com um toque, como um aplicativo.</p><button type="button" class="formActions wideBtn" data-install>Adicionar à tela inicial</button></div>
+<h3>Seus registros</h3><p class="muted">Eles ficam só neste aparelho. Copie para guardar ou levar para outro lugar.</p><div class="row formActions"><button type="button" data-copy>Copiar registros</button><button type="button" data-bring>Trazer registros</button></div></dialog>
+<dialog id="installDialog" aria-labelledby="installTitle"><div class="head"><h2 id="installTitle">Adicionar à tela inicial</h2><button type="button" class="textBtn" data-close>Fechar</button></div><ol class="steps" id="installSteps"></ol><button type="button" class="accent wide" id="installFinished">Pronto, já adicionei</button></dialog>
+<dialog id="bringDialog" aria-labelledby="bringTitle"><div class="head"><h2 id="bringTitle">Trazer registros</h2><button type="button" class="textBtn" data-close>Fechar</button></div>
+<p class="muted">No Prato onde estão seus registros, abra Configurações e toque em Copiar registros. Depois, cole aqui.</p><label class="field formActions">Registros copiados<textarea id="bringText" rows="4" autocomplete="off" spellcheck="false" placeholder="Toque e segure para colar"></textarea></label><p id="bringError" class="error" role="alert" hidden></p><button type="button" class="accent wide formActions" id="bringSave">Trazer registros</button></dialog>
 <div id="notice" class="notice" hidden><span id="noticeText" role="status" aria-live="polite"></span><button id="undo" type="button" hidden>Desfazer</button></div>
 <nav class="tabs" aria-label="Seções do painel"><div class="tabInner">
 <button type="button" data-tab="daily" aria-current="page"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></svg>Diário</button>
@@ -696,16 +716,77 @@ const FOODS={
   pasta:[590,25,20,50,15,1,'colher de sopa de pasta de amendoim','colheres de sopa de pasta de amendoim','nozes'],
   salada:[18,1.2,3.5,.2,80,1,'prato de sobremesa de salada de folhas e tomate','pratos de sobremesa de salada de folhas e tomate'],
   legumes:[30,1,6.5,.2,25,1,'colher de sopa cheia de legumes cozidos','colheres de sopa cheias de legumes cozidos'],
-  azeite:[884,0,0,100,4,1,'colher de chá de azeite','colheres de chá de azeite']
+  azeite:[884,0,0,100,4,1,'colher de chá de azeite','colheres de chá de azeite'],
+  forma:[271,8.3,50,3,25,1,'fatia de pão de forma','fatias de pão de forma','gluten'],
+  torrada:[377,10.5,74.6,3.3,8,1,'torrada','torradas','gluten'],
+  paoqueijo:[363,5.1,34.2,24.6,40,1,'pão de queijo médio','pães de queijo médios','leite lactose ovo'],
+  bolo:[325,6.2,48,12,60,1,'fatia de bolo simples','fatias de bolo simples','gluten leite lactose ovo'],
+  biscoito:[432,10.1,68.7,14.4,6,1,'biscoito água e sal','biscoitos água e sal','gluten leite lactose'],
+  bolacha:[443,8.1,75.2,12,5,1,'biscoito de maisena','biscoitos de maisena','gluten leite lactose'],
+  granola:[420,10,70,11,12,1,'colher de sopa de granola','colheres de sopa de granola','gluten nozes'],
+  farofa:[406,2.1,80.3,9.1,15,1,'colher de sopa de farofa simples','colheres de sopa de farofa simples'],
+  farinha:[365,1.2,89.2,.3,15,1,'colher de sopa de farinha de mandioca','colheres de sopa de farinha de mandioca'],
+  pure:[90,2,14,2.9,40,1,'colher de sopa cheia de purê de batata','colheres de sopa cheias de purê de batata','leite lactose'],
+  fritas:[280,5,35.6,13.1,80,.5,'porção pequena de batata frita','porções pequenas de batata frita'],
+  inhame:[97,2.1,23.2,.2,50,1,'pedaço médio de inhame cozido','pedaços médios de inhame cozido'],
+  milho:[103,3.2,17.1,2.4,100,1,'espiga pequena de milho cozido','espigas pequenas de milho cozido'],
+  polenta:[70,1.6,15,.3,40,1,'colher de sopa cheia de polenta ou angu','colheres de sopa cheias de polenta ou angu'],
+  lasanha:[151,8,14,7,200,.5,'pedaço médio de lasanha','pedaços médios de lasanha','gluten leite lactose ovo carne'],
+  estrogonofe:[155,17.6,2.6,8,50,1,'colher de servir de estrogonofe de frango','colheres de servir de estrogonofe de frango','carne leite lactose'],
+  feijoada:[130,8.7,11.6,6.5,120,.5,'concha de feijoada','conchas de feijoada','carne'],
+  sopa:[60,4,7,1.8,130,1,'concha de sopa de legumes com carne','conchas de sopa de legumes com carne','carne'],
+  sobrecoxa:[228,29.2,0,12,65,1,'sobrecoxa de frango assada, sem pele','sobrecoxas de frango assadas, sem pele','carne'],
+  panela:[212,31,0,9.5,40,1,'pedaço de carne de panela','pedaços de carne de panela','carne'],
+  seca:[305,26.9,0,21.9,25,1,'colher de sopa cheia de carne seca desfiada','colheres de sopa cheias de carne seca desfiada','carne'],
+  linguica:[292,23.2,0,21.9,60,.5,'gomo de linguiça grelhada','gomos de linguiça grelhada','carne'],
+  salsicha:[240,12,3,20,50,1,'salsicha','salsichas','carne soja gluten'],
+  hamburguer:[218,22,2,13.5,90,.5,'hambúrguer caseiro grelhado','hambúrgueres caseiros grelhados','carne'],
+  figado:[220,29.9,4.2,9,80,.5,'bife pequeno de fígado','bifes pequenos de fígado','carne'],
+  sardinha:[164,32.2,0,3,40,1,'sardinha assada','sardinhas assadas','peixe'],
+  salmao:[238,26.1,0,14.5,100,.5,'filé médio de salmão','filés médios de salmão','peixe'],
+  camarao:[90,19,0,1,100,.5,'porção de camarão refogado','porções de camarão refogado','peixe'],
+  presunto:[94,14.3,2.1,2.7,15,1,'fatia de presunto','fatias de presunto','carne soja'],
+  peru:[102,18,3,2,15,1,'fatia de peito de peru','fatias de peito de peru','carne soja'],
+  mussarela:[330,22.6,3,25.2,20,1,'fatia de muçarela*','fatias de muçarela*','leite'],
+  ricota:[139,12.6,3.8,8.1,30,1,'fatia de ricota*','fatias de ricota*','leite'],
+  requeijao:[257,9.6,2.4,23.4,15,1,'colher de sopa de requeijão*','colheres de sopa de requeijão*','leite'],
+  manteiga:[726,.4,.1,82,5,1,'colher de chá de manteiga*','colheres de chá de manteiga*','leite'],
+  whey:[406,80,8,6,30,.5,'dose de whey protein','doses de whey protein','leite lactose'],
+  cafeleite:[24,1.6,2.5,.8,200,1,'xícara grande de café com leite*, sem açúcar','xícaras grandes de café com leite*, sem açúcar','leite'],
+  cafe:[2,.1,.3,0,50,1,'xícara de café sem açúcar','xícaras de café sem açúcar'],
+  suco:[33,.7,7.6,.1,200,.5,'copo de suco natural de fruta, sem açúcar','copos de suco natural de fruta, sem açúcar'],
+  achocolatado:[83,2.1,14.2,2.2,200,.5,'copo de leite com achocolatado','copos de leite com achocolatado','leite lactose soja'],
+  uva:[53,.7,13.6,.2,100,1,'cacho pequeno de uva','cachos pequenos de uva'],
+  abacaxi:[48,.9,12.3,.1,75,1,'fatia de abacaxi','fatias de abacaxi'],
+  melancia:[33,.9,8.1,0,200,1,'fatia de melancia','fatias de melancia'],
+  melao:[29,.7,7.5,0,150,1,'fatia de melão','fatias de melão'],
+  manga:[64,.4,16.7,.3,140,1,'manga pequena','mangas pequenas'],
+  morango:[30,.9,6.8,.3,150,1,'xícara de morangos','xícaras de morangos'],
+  pera:[53,.6,14,.1,130,1,'pera','peras'],
+  goiaba:[54,1.1,13,.4,130,1,'goiaba','goiabas'],
+  tangerina:[38,.8,9.6,.1,130,1,'tangerina','tangerinas'],
+  acai:[118,.7,21.5,3.7,200,.5,'tigela pequena de açaí','tigelas pequenas de açaí'],
+  couve:[97,1.7,8.7,6.6,25,1,'colher de sopa cheia de couve refogada','colheres de sopa cheias de couve refogada'],
+  chocolate:[540,7.2,59.6,30.3,10,1,'quadradinho de chocolate','quadradinhos de chocolate','leite lactose soja']
 };
-const GROUPS={fruta:['mamao','banana','laranja','maca'],leg:['feijao','lentilha']};
-const DISLIKES={frango:['frango','desfiado'],carne:['moida','bife'],porco:['porco'],peixes:['tilapia','atum'],ovos:['ovo'],queijo:['queijo'],iogurte:['iogurte'],feijao:['feijao'],tofu:['tofu'],pts:['pts'],aveia:['aveia'],tapioca:['tapioca'],cuscuz:['cuscuz'],mamao:['mamao'],banana:['banana'],abacate:['abacate']};
+// Papel de cada alimento no prato, para montar porções a partir do que a pessoa já come.
+const KIND={};
+for(const [kind,ids] of Object.entries({
+  energy:'arroz integral macarrao batata doce mandioca cuscuz tapioca frances pao aveia forma torrada paoqueijo biscoito bolacha granola farofa farinha pure inhame milho polenta feijao lentilha grao',
+  protein:'frango desfiado moida bife porco tilapia atum ovo tofu pts iogurte queijo sobrecoxa panela seca linguica salsicha hamburguer figado sardinha salmao camarao presunto peru mussarela ricota whey',
+  dish:'lasanha estrogonofe feijoada sopa',
+  fruit:'banana maca mamao laranja abacate uva abacaxi melancia melao manga morango pera goiaba tangerina acai',
+  green:'salada legumes couve',fat:'castanha pasta azeite requeijao manteiga',drink:'leite bebida cafeleite cafe suco achocolatado',treat:'bolo fritas chocolate'
+}))for(const id of ids.split(' '))KIND[id]=kind;
+const GROUPS={fruta:['mamao','banana','laranja','maca','melancia','abacaxi','manga','goiaba','tangerina','pera'],leg:['feijao','lentilha']};
+const DISLIKES={frango:['frango','desfiado','sobrecoxa','estrogonofe'],carne:['moida','bife','panela','seca','figado','hamburguer','feijoada','lasanha','sopa'],porco:['porco','linguica','feijoada','presunto'],peixes:['tilapia','atum','sardinha','salmao','camarao'],ovos:['ovo'],queijo:['queijo','mussarela','ricota','paoqueijo','lasanha'],iogurte:['iogurte'],feijao:['feijao','feijoada'],tofu:['tofu'],pts:['pts'],aveia:['aveia'],tapioca:['tapioca'],cuscuz:['cuscuz'],mamao:['mamao'],banana:['banana'],abacate:['abacate']};
 // Cada item: alimento, mínimo e máximo de medidas. O tamanho final sai da meta da refeição.
 const side='salada 1 1|legumes 3 3|azeite 1 4';
 const MENUS={
-  breakfast:['frances .5 3|ovo 1 3|fruta 1 2','pao 2 6|queijo 1 3|fruta 1 2','tapioca 2 7|ovo 1 3|fruta 1 2','cuscuz 3 12|ovo 1 3|fruta 1 2','aveia 2 7|iogurte 1 2|fruta 1 2','aveia 2 7|leite 1 2|fruta 1 2','aveia 2 7|bebida 1 2|fruta 1 2|pasta 0 3','pao 2 6|tofu 1 4|fruta 1 2|azeite 0 3','tapioca 2 7|queijo 1 3|fruta 1 2','cuscuz 3 12|tofu 1 4|fruta 1 2|azeite 0 3','tapioca 2 6|pasta 1 4|fruta 1 2','cuscuz 3 12|abacate 1 6|fruta 1 2','doce 2 8|grao 2 7|fruta 1 2|azeite 0 3','doce 2 8|ovo 1 3|fruta 1 2'],
-  snack:['iogurte .5 2|fruta 1 2|aveia 0 4','pao 1 4|queijo 1 3|fruta 0 1','leite 1 2|banana 1 2|aveia 0 4','fruta 1 2|castanha 1 3','ovo 1 3|fruta 1 3','pao 1 4|desfiado 1 5|fruta 0 1','bebida 1 2|banana 1 2|aveia 0 4','banana 1 3|pasta 1 3','grao 2 8|fruta 1 3','fruta 1 3|abacate 1 6','tapioca 1 5|ovo 1 3','doce 1 6|desfiado 1 5','pao 1 4|tofu 1 4|fruta 0 1','doce 1 6|tofu 1 4'],
-  main:['arroz 2 14|leg 1 2.5|frango .5 3|'+side,'arroz 2 14|leg 1 2.5|moida 2 7|'+side,'arroz 2 14|leg 1 2.5|tilapia .5 2.5|'+side,'batata 1 7|tilapia .5 2.5|'+side,'arroz 2 14|leg 1 2.5|bife .5 3|'+side,'arroz 2 14|leg 1 2.5|ovo 1 3|'+side,'macarrao 1 6|moida 2 7|'+side,'mandioca 1 7|bife .5 3|'+side,'integral 2 14|leg 1 2.5|porco 1 5|'+side,'batata 1 7|atum .5 2|'+side,'batata 1 7|desfiado 2 10|legumes 4 4|azeite 1 4','integral 2 14|leg 1 2.5|pts 2 10|'+side,'macarrao 1 6|pts 2 10|'+side,'arroz 2 14|leg 1 2.5|tofu 1 4|'+side,'integral 2 12|lentilha 1 4|'+side,'integral 2 12|grao 3 12|'+side,'macarrao 1 6|lentilha 1 4|'+side,'mandioca 1 7|leg 1 4|'+side,'batata 1 7|leg 1 2.5|ovo 1 3|'+side]
+  breakfast:['frances .5 3|ovo 1 3|fruta 1 2','pao 2 6|queijo 1 3|fruta 1 2','tapioca 2 7|ovo 1 3|fruta 1 2','cuscuz 3 12|ovo 1 3|fruta 1 2','aveia 2 7|iogurte 1 2|fruta 1 2','aveia 2 7|leite 1 2|fruta 1 2','aveia 2 7|bebida 1 2|fruta 1 2|pasta 0 3','pao 2 6|tofu 1 4|fruta 1 2|azeite 0 3','tapioca 2 7|queijo 1 3|fruta 1 2','cuscuz 3 12|tofu 1 4|fruta 1 2|azeite 0 3','tapioca 2 6|pasta 1 4|fruta 1 2','cuscuz 3 12|abacate 1 6|fruta 1 2','doce 2 8|grao 2 7|fruta 1 2|azeite 0 3','doce 2 8|ovo 1 3|fruta 1 2','frances .5 3|mussarela 1 3|cafeleite 1 1|fruta 1 2','frances .5 3|requeijao 1 2|ovo 1 3|cafeleite 1 1','forma 2 6|ovo 1 3|cafeleite 1 1|fruta 1 1','forma 2 6|mussarela 1 2|peru 1 4|fruta 1 2','cuscuz 3 12|queijo 1 3|cafeleite 1 1|fruta 0 2','cuscuz 3 12|seca 1 4|cafeleite 1 1','inhame 1 7|ovo 1 3|cafeleite 1 1|fruta 0 2','paoqueijo 1 3|ovo 1 2|cafeleite 1 1|fruta 1 2','granola 2 6|iogurte 1 2|fruta 1 2','tapioca 2 7|desfiado 2 6|fruta 1 2','mandioca 1 6|ovo 1 3|cafeleite 1 1','torrada 3 10|ricota 1 4|cafeleite 1 1|fruta 1 2'],
+  snack:['iogurte .5 2|fruta 1 2|aveia 0 4','pao 1 4|queijo 1 3|fruta 0 1','leite 1 2|banana 1 2|aveia 0 4','fruta 1 2|castanha 1 3','ovo 1 3|fruta 1 3','pao 1 4|desfiado 1 5|fruta 0 1','bebida 1 2|banana 1 2|aveia 0 4','banana 1 3|pasta 1 3','grao 2 8|fruta 1 3','fruta 1 3|abacate 1 6','tapioca 1 5|ovo 1 3','doce 1 6|desfiado 1 5','pao 1 4|tofu 1 4|fruta 0 1','doce 1 6|tofu 1 4','torrada 2 7|requeijao 1 2|fruta 1 2','torrada 2 7|ricota 1 3|fruta 0 2','iogurte .5 2|granola 1 4|fruta 0 2','milho 1 2|queijo 1 2','cuscuz 2 7|ovo 1 3','acai .5 1.5|granola 0 3|iogurte .5 1','uva 1 2|queijo 1 2','goiaba 1 2|queijo 1 2','forma 2 4|peru 1 4|mussarela 0 2','forma 2 4|atum .5 1','biscoito 3 8|queijo 1 2|fruta 0 1','cafeleite 1 1|pao 1 4|queijo 1 2','cafeleite 1 1|bolo 1 1|fruta 0 1','leite 1 2|morango 1 2|aveia 0 4','inhame 1 5|ovo 1 2'],
+  main:['arroz 2 14|leg 1 2.5|frango .5 3|'+side,'arroz 2 14|leg 1 2.5|moida 2 7|'+side,'arroz 2 14|leg 1 2.5|tilapia .5 2.5|'+side,'batata 1 7|tilapia .5 2.5|'+side,'arroz 2 14|leg 1 2.5|bife .5 3|'+side,'arroz 2 14|leg 1 2.5|ovo 1 3|'+side,'macarrao 1 6|moida 2 7|'+side,'mandioca 1 7|bife .5 3|'+side,'integral 2 14|leg 1 2.5|porco 1 5|'+side,'batata 1 7|atum .5 2|'+side,'batata 1 7|desfiado 2 10|legumes 4 4|azeite 1 4','integral 2 14|leg 1 2.5|pts 2 10|'+side,'macarrao 1 6|pts 2 10|'+side,'arroz 2 14|leg 1 2.5|tofu 1 4|'+side,'integral 2 12|lentilha 1 4|'+side,'integral 2 12|grao 3 12|'+side,'macarrao 1 6|lentilha 1 4|'+side,'mandioca 1 7|leg 1 4|'+side,'batata 1 7|leg 1 2.5|ovo 1 3|'+side,
+    'arroz 2 14|leg 1 2.5|sobrecoxa 1 4|'+side,'arroz 2 14|leg 1 2.5|panela 1 5|'+side,'mandioca 1 7|panela 1 5|'+side,'arroz 2 14|estrogonofe 2 7|salada 1 1|legumes 3 3','arroz 2 14|leg 1 2.5|figado .5 2|couve 2 2|salada 1 1','arroz 2 14|leg 1 2.5|sardinha 1 5|'+side,'batata 1 7|salmao .5 2|'+side,'arroz 2 14|leg 1 2.5|camarao .5 3|'+side,'pure 2 10|moida 2 7|'+side,'pure 2 10|frango .5 3|'+side,'polenta 2 12|moida 2 7|couve 2 2|salada 1 1','polenta 2 12|desfiado 2 10|'+side,'doce 2 9|desfiado 2 10|'+side,'doce 2 9|bife .5 3|'+side,'inhame 1 7|sobrecoxa 1 4|'+side,'arroz 2 14|leg 1 2.5|linguica .5 1.5|couve 2 2|salada 1 1','mandioca 1 7|seca 1 5|leg .5 1.5|salada 1 1|legumes 3 3','cuscuz 3 14|desfiado 2 10|'+side,'cuscuz 3 14|ovo 1 3|leg .5 2|salada 1 1|legumes 3 3','macarrao 1 6|desfiado 2 10|'+side,'macarrao 1 6|atum .5 2|'+side,'arroz 2 14|feijoada 1 2|couve 2 2|salada 1 1','sopa 2 5|pao 1 4','sopa 2 5|ovo 1 2|torrada 2 8','pao 2 6|hamburguer .5 2|'+side,'frances .5 2.5|desfiado 2 8|requeijao 0 2|salada 1 1|legumes 3 3','tapioca 2 8|desfiado 2 8|queijo 0 2|salada 1 1','arroz 2 14|leg 1 2.5|bife .5 3|farofa 1 3|salada 1 1','lasanha .5 2.5|salada 1 1|legumes 3 3']
 };
 const SLOTS={
   3:[['Café da manhã','breakfast',.28],['Almoço','main',.4],['Jantar','main',.32]],
@@ -727,24 +808,16 @@ function targets(p){
   return {kcal,protein,fat,carb:Math.round((kcal-protein*4-fat*9)/4),water:p.sex==='m'?2000:1600,notes,maintenance:q.maintenance,ree:q.ree};
 }
 function blockedFoods(p){
-  const tags=new Set((p.avoid||[]).filter(x=>x!=='lactose'));
+  const tags=new Set(p.avoid||[]);
   if(p.diet==='veg'||p.diet==='vegan'){tags.add('carne');tags.add('peixe');}
   if(p.diet==='vegan'){tags.add('ovo');tags.add('leite');}
   const out=new Set((p.dislikes||[]).flatMap(x=>DISLIKES[x]||[]));
-  for(const [id,f] of Object.entries(FOODS))if(tags.has(f[8]))out.add(id);
+  for(const [id,f] of Object.entries(FOODS))if((f[8]||'').split(' ').some(t=>tags.has(t)))out.add(id);
   return out;
 }
 function sumItems(items){const t=[0,0,0,0];for(const [id,n] of items)for(let i=0;i<4;i++)t[i]+=FOODS[id][i]*FOODS[id][4]*n/100;return {kcal:t[0],protein:t[1],carb:t[2],fat:t[3]};}
 // Testa as porções possíveis e fica com a que chega mais perto das calorias e da proteína da refeição.
-function fitMenu(text,index,blocked,kcal,protein,fat){
-  const parts=[];
-  for(const part of text.split('|')){
-    let [id,min,max]=part.split(' ');
-    if(GROUPS[id]){const g=GROUPS[id], start=id==='fruta'?index%g.length:0;id=[...g.slice(start),...g.slice(0,start)].find(x=>!blocked.has(x));}
-    if(!id||blocked.has(id)){if(min==='0')continue;return null;}
-    const f=FOODS[id], range=[];for(let n=Number(min);n<=Number(max);n+=f[5])range.push(n);
-    parts.push({id,range,k:f[0]*f[4]/100,p:f[1]*f[4]/100,g:f[3]*f[4]/100});
-  }
+function fitParts(parts,kcal,protein,fat){
   let best=null;const pick=[];
   (function walk(i,k,p,g){
     if(k>kcal*1.25)return;
@@ -755,28 +828,116 @@ function fitMenu(text,index,blocked,kcal,protein,fat){
   const items=parts.map((x,i)=>[x.id,best.pick[i]]).filter(x=>x[1]>0);
   return {items,score:best.score,off:best.off,key:items.map(x=>x[0]).join()};
 }
+function fitMenu(text,index,blocked,liked,kcal,protein,fat){
+  const parts=[];
+  for(const part of text.split('|')){
+    let [id,min,max]=part.split(' ');
+    if(GROUPS[id]){const g=GROUPS[id], start=id==='fruta'?index%g.length:0, order=[...g.slice(start),...g.slice(0,start)];id=order.find(x=>liked.has(x)&&!blocked.has(x))||order.find(x=>!blocked.has(x));}
+    if(!id||blocked.has(id)){if(min==='0')continue;return null;}
+    const f=FOODS[id], range=[];for(let n=Number(min);n<=Number(max);n+=f[5])range.push(n);
+    parts.push({id,range,k:f[0]*f[4]/100,p:f[1]*f[4]/100,g:f[3]*f[4]/100});
+  }
+  return fitParts(parts,kcal,protein,fat);
+}
+/* Reconhece alimentos no texto livre. Expressões mais longas têm prioridade: "pão de queijo" não vira pão e queijo. */
+const WORDS={
+  'arroz integral':'integral','arroz':'arroz','baiao de dois|baiao':'arroz feijao queijo','galinhada':'arroz desfiado','risoto':'arroz','feijao tropeiro|tropeiro':'feijao farinha linguica','tutu de feijao|tutu':'feijao farinha','feijao|feijao preto|feijao carioca|caldo de feijao':'feijao','feijoada':'feijoada','lentilha':'lentilha','grao de bico|homus':'grao',
+  'macarrao|macarronada|espaguete|massa|nhoque|miojo|lamen':'macarrao','lasanha':'lasanha','batata doce':'doce','batata frita|fritas':'fritas','batata|batata inglesa|batata cozida':'batata','pure de batata|pure':'pure','mandioca|aipim|macaxeira':'mandioca','escondidinho':'mandioca seca','vaca atolada':'mandioca panela','inhame|cara':'inhame','milho|espiga|pamonha|canjica':'milho','polenta|angu|fuba':'polenta','farofa':'farofa','farinha de mandioca|farinha|pirao':'farinha',
+  'cuscuz':'cuscuz','tapioca|beiju':'tapioca','crepioca':'tapioca ovo','pao de queijo|paes de queijo':'paoqueijo','pao de forma|pao branco|paes de forma':'forma','pao integral|paes integrais':'pao','pao|paes|pao frances|pao de sal|paozinho|pao na chapa|cacetinho|bisnaguinha':'frances','misto quente|misto':'forma mussarela presunto','sanduiche|sanduiche natural|lanche natural':'forma','torrada':'torrada','bolo':'bolo','bolacha recheada|bolacha doce|biscoito doce|biscoito de maisena|bolacha maria|biscoito recheado':'bolacha','biscoito|bolacha|bolacha de agua e sal|cream cracker':'biscoito','aveia|mingau de aveia|mingau':'aveia','granola|cereal|sucrilhos':'granola',
+  'frango desfiado':'desfiado','frango|frango grelhado|file de frango|peito de frango|galinha':'frango','sobrecoxa|coxa de frango|coxa|frango assado|asa de frango':'sobrecoxa','estrogonofe|strogonoff|strogonofe':'estrogonofe','carne moida|almondega|bolonhesa':'moida','carne de soja|proteina de soja|soja':'pts','carne de panela|carne cozida|musculo|costela|carne assada|picadinho':'panela','carne seca|carne de sol|charque|jaba':'seca','carne de porco|lombo|bisteca|pernil|costelinha|porco':'porco','carne|bife|carne vermelha|carne bovina|churrasco|patinho|alcatra|picanha|contrafile|file mignon':'bife','linguica|calabresa':'linguica','salsicha|cachorro quente':'salsicha','hamburguer':'hamburguer','figado':'figado',
+  'peixe|tilapia|peixe frito|peixe assado|moqueca|merluza|pescada':'tilapia','sardinha':'sardinha','salmao':'salmao','camarao':'camarao','atum':'atum','ovo|ovos|omelete|ovo mexido|ovo frito|ovo cozido':'ovo','tofu':'tofu',
+  'presunto|mortadela|salame':'presunto','peito de peru|blanquet':'peru','queijo|queijo minas|queijo branco|queijo coalho|queijo fresco':'queijo','mussarela|mucarela|muzarela|queijo prato|queijo mussarela':'mussarela','ricota|cottage':'ricota','requeijao|cream cheese':'requeijao','manteiga|margarina':'manteiga','iogurte|danone|coalhada':'iogurte','whey|whey protein|shake de proteina':'whey',
+  'leite de soja|bebida de soja|leite vegetal|leite de aveia|leite de amendoas':'bebida','cafe com leite|pingado|cappuccino':'cafeleite','cafe|cafezinho|cafe preto|cafe puro':'cafe','leite':'leite','achocolatado|nescau|toddy|leite com chocolate|chocolate quente':'achocolatado','vitamina de banana|vitamina':'leite banana','vitamina de abacate':'leite abacate','suco|suco de laranja|suco natural|suco de fruta|suco de uva|suco de maracuja|suco de limao|suco de abacaxi|suco de manga|suco de acerola|suco de caju':'suco',
+  'banana':'banana','maca':'maca','mamao':'mamao','laranja':'laranja','abacate':'abacate','uva':'uva','abacaxi':'abacaxi','melancia':'melancia','melao':'melao','manga':'manga','morango':'morango','pera':'pera','goiaba':'goiaba','tangerina|mexerica|bergamota|ponkan|poncan':'tangerina','acai':'acai','fruta|frutas|salada de fruta|salada de frutas':'fruta',
+  'salada|alface|tomate|rucula|agriao|pepino|folhas|repolho|salada verde':'salada','legume|legumes|verdura|verduras|cenoura|abobrinha|chuchu|beterraba|brocolis|couve flor|vagem|abobora|jerimum|berinjela|quiabo|legumes refogados':'legumes','couve|couve refogada|espinafre':'couve','sopa|canja|caldo|caldo verde|sopa de legumes':'sopa',
+  'pasta de amendoim|creme de amendoim':'pasta','castanha|castanha de caju|castanha do para|nozes|amendoas|amendoim':'castanha','azeite|azeite de oliva':'azeite','chocolate|bombom':'chocolate'
+};
+const LEAVE_OUT={'refrigerante|refri|coca cola|coca|guarana|fanta':'refrigerante','cerveja|vinho|cachaca|bebida alcoolica|chopp|chope|caipirinha':'bebida alcoólica','coxinha|pastel|salgado|salgadinho|empada|esfirra|esfiha|quibe|kibe|risole':'salgado','acucar':'açúcar','sorvete|doce|doces|brigadeiro|pudim|doce de leite|sobremesa|leite condensado|goiabada':'doce','energetico':'energético','suco de caixinha|suco em po|suco de pacote':'suco industrializado','churros|donut|rosquinha':'doce','pizza':'pizza','x burguer|x tudo|x salada|x bacon|mcdonalds|fast food':'fast food'};
+const MATCHERS=[...Object.entries(WORDS).flatMap(([k,v])=>k.split('|').map(w=>[w,v.split(' '),null])),...Object.entries(LEAVE_OUT).flatMap(([k,v])=>k.split('|').map(w=>[w,[],v]))]
+  .sort((a,b)=>b[0].length-a[0].length).map(([w,ids,out])=>[new RegExp(`(?<![a-z])${w.split(' ').map(x=>x.endsWith('ao')?`${x.slice(0,-2)}(?:ao|aos|oes|aes)`:`${x}(?:s|es)?`).join('\\s+')}(?![a-z])`,'g'),ids,out]);
+const FILLER=new Set('com como comer uma umas uns dois duas tres quatro cinco meia meio copo copos xicara xicaras fatia fatias colher colheres concha conchas prato pratos pedaco pedacos porcao unidade unidades file files filezinho lata latas pote potes punhado vezes quando dias todos todo sempre quase nunca geralmente normalmente costumo costuma alguma algum alguns algumas mais menos muito muita pouco pouca bastante depois antes manha tarde noite cedo casa trabalho almoco jantar lanche cafe para pela pelo sobre ainda tambem outro outra outros outras acompanhado natural pequeno pequena grande medio media frito frita fritos assado assada cozido cozida cozidos grelhado grelhada refogado refogada mexido mexidos puro pura preto branco integral caseiro caseira sopa cha chas agua tomo bebo pego faco final semana minha minhas meus este isso essa esse nada apenas somente resto sobra sobras marmita restaurante quilo padaria tipo exemplo repito igual mesma mesmo coisa comida normal simples sobremesa nenhum nenhuma hora horas entre fora acebolado acebolada japones'.split(' '));
+function readHabit(raw){
+  let text=` ${normalizedHeader(raw||'').replace(/-/g,' ')} `;
+  text=text.replace(/cafe da manha/g,' ; ');
+  // "sem açúcar" e "não gosto de peixe" não contam como alimento do dia.
+  text=text.replace(/(?<![a-z])sem\s+[a-z]+/g,' ; ').replace(/(?<![a-z])nao\s+(?:como|gosto|tomo|bebo|uso|posso)[^.,;\n]*/g,' ; ');
+  const hits=[], out=new Set();
+  for(const [re,ids,label] of MATCHERS)text=text.replace(re,(m,at)=>{if(label)out.add(label);else hits.push([at,ids]);return '#'.repeat(m.length);});
+  const foods=[...new Set(hits.sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1]))];
+  const unknown=[...new Set((text.match(/[a-z]{4,}/g)||[]).filter(w=>!FILLER.has(w)))];
+  return {foods,out:[...out],unknown};
+}
+const foodName=id=>id==='fruta'?'fruta':FOODS[id][6].replace('*','').replace(/, sem (?:açúcar|pele)| sem açúcar|, escorrido/g,'').replace(/^(?:colher de (?:sopa|chá|servir)(?: cheia)? de(?: goma de)?|concha de|pegador de|fatia(?: média)? de|pedaço(?: médio)? de|filé (?:pequeno|médio) de|bife pequeno de|copo de|xícara(?: grande)? de|pote de|lata de|punhado pequeno de|prato de sobremesa de|cacho pequeno de|espiga pequena de|porção(?: pequena)? de|tigela pequena de|dose de|gomo de|quadradinho de) /,'');
+const joinNames=a=>a.length<2?a.join(''):`${a.slice(0,-1).join(', ')} e ${a.at(-1)}`;
+const HELP={
+  protein:{breakfast:['ovo','queijo','iogurte','tofu','pasta','grao'],snack:['iogurte','queijo','ovo','castanha','bebida','grao'],main:['frango','ovo','moida','tilapia','lentilha','pts','grao']},
+  energy:{breakfast:['frances','cuscuz','tapioca','aveia','doce'],snack:['aveia','pao','tapioca','doce'],main:['arroz','batata','mandioca']}
+};
+// Monta a refeição com o que a pessoa já come, ajusta porções e completa só o que faltar.
+function habitMenu(raw,kind,blocked,liked,part){
+  const read=readHabit(raw);if(!read.foods.length)return null;
+  const fruits=GROUPS.fruta, pickFruit=()=>[...liked].filter(x=>KIND[x]==='fruit').concat(fruits).find(x=>!blocked.has(x));
+  let foods=[...new Set(read.foods.map(x=>x==='fruta'?pickFruit():x).filter(Boolean))];
+  const restricted=foods.filter(x=>blocked.has(x)), added=[], cutOut=[];foods=foods.filter(x=>!blocked.has(x));
+  if(!foods.some(x=>x!=='cafe'))return null;
+  const calories=id=>FOODS[id][0]*FOODS[id][4]/100;
+  const span=id=>{const u=calories(id), step=FOODS[id][5];
+    const lim={energy:kind==='main'?600:420,protein:300,dish:750,fruit:200,fat:140,treat:200}[KIND[id]];
+    if(id==='salada'||KIND[id]==='drink')return [1,1];if(id==='legumes')return [3,3];if(id==='couve')return [2,2];
+    const min=['feijao','lentilha'].includes(id)?1:step<1?step:['arroz','integral','cuscuz','tapioca','forma'].includes(id)?2:1;return [min,Math.max(min,Math.min(most[id]||14,Math.floor(lim/u/step)*step))];};
+  const big=part.kcal>850, most={feijao:2,lentilha:2,ovo:3,farofa:4,farinha:4,sopa:4,lasanha:1.5,arroz:big?14:10,integral:big?14:10,mandioca:big?8:6,batata:big?8:6,inhame:big?8:6,macarrao:big?6:4,pao:big?6:4,forma:big?6:4,frances:big?4:2.5,torrada:8};
+  const fit=()=>{
+    const spans=foods.map(id=>{const [a,b]=span(id), r=[];for(let n=a;n<=b;n+=FOODS[id][5])r.push(n);return r;});
+    // Muitos alimentos juntos: testa menos tamanhos de cada um, para continuar rápido.
+    while(spans.reduce((n,r)=>n*r.length,1)>20000){const longest=spans.reduce((m,r)=>r.length>m.length?r:m);longest.splice(0,longest.length,...longest.filter((_,i)=>i%2===0));}
+    return fitParts(foods.map((id,i)=>({id,range:spans[i],k:calories(id),p:FOODS[id][1]*FOODS[id][4]/100,g:FOODS[id][3]*FOODS[id][4]/100})),part.kcal,part.protein,part.fat);
+  };
+  const help=list=>{const x=[...list.filter(y=>liked.has(y)),...list].find(y=>!blocked.has(y)&&!foods.includes(y));if(x){foods.push(x);added.push(x);}return x;};
+  const has=k=>foods.some(x=>KIND[x]===k);
+  if(kind==='main'&&!has('green')&&!foods.includes('sopa'))help(['salada']);
+  let best=fit();
+  for(const k of ['treat','fat','dish','energy','protein','fruit','drink'])while(!best&&foods.filter(x=>KIND[x]===k).length>(['energy','protein'].includes(k)?1:0)){const x=foods.filter(y=>KIND[y]===k).at(-1);foods=foods.filter(y=>y!==x);const i=added.indexOf(x);if(i>=0)added.splice(i,1);else cutOut.push(x);best=fit();}
+  if(!best)return null;
+  const got=()=>sumItems(best.items);
+  if(got().protein<part.protein*.7&&!has('protein')&&!has('dish')){help(HELP.protein[kind]);best=fit()||best;}
+  if(best.off>.1&&got().kcal<part.kcal&&(!has('energy')||(kind==='main'&&best.off>.15))){help(foods.includes('sopa')?['pao','torrada','batata']:HELP.energy[kind]);best=fit()||best;}
+  if(best.off>.1&&got().kcal<part.kcal&&kind!=='main'&&!has('fruit')){const f=pickFruit();if(f){foods.push(f);added.push(f);best=fit()||best;}}
+  if(best.off>.1&&got().kcal<part.kcal){help(['azeite','castanha','abacate'].slice(kind==='main'?0:1));best=fit()||best;}
+  if(best.off>.25)return null;
+  const inMenu=new Set(best.items.map(x=>x[0]));
+  return {...best,habit:true,added:added.filter(x=>inMenu.has(x)),removed:[...cutOut.map(foodName),...read.out],restricted:restricted.map(foodName)};
+}
 function buildMenu(p){
   const goal=targets(p), blocked=blockedFoods(p), used=new Map(), staple=new Set(['salada','legumes','azeite','arroz','feijao']);
   const count=Math.max(p.count||5,goal.kcal>3000?5:goal.kcal>2300?4:3);
   if(count>(p.count||5))goal.notes.push(`Sua meta pede bastante comida, então dividimos em ${count} refeições para as porções não ficarem grandes demais.`);
   const repeats=x=>x.items.reduce((n,[id])=>n+(staple.has(id)?0:used.get(id)||0),0);
+  const habits=p.habits||{}, liked=new Set(Object.values(habits).flatMap(t=>readHabit(t).foods)), style=new Set(p.style||[]);
+  const bias=(x,name)=>{let n=0;for(const [id] of x.items){
+    if(liked.has(id)&&!staple.has(id))n-=.2;
+    if(style.has('quick'))n+=['panela','feijoada','lasanha','porco','sobrecoxa','figado','pure','estrogonofe','sopa'].includes(id)?.4:['ovo','atum','desfiado','forma','pao','iogurte','cuscuz'].includes(id)?-.1:0;
+    if(style.has('budget'))n+=['salmao','camarao','tilapia','bife','queijo','castanha','whey','granola','acai','morango','uva','peru'].includes(id)?.4:['ovo','feijao','sardinha','cuscuz','banana','moida'].includes(id)?-.1:0;
+    if(style.has('lunchbox')&&name==='Almoço')n+=['tilapia','salmao','camarao','sopa','sardinha','fritas','ovo'].includes(id)?.4:0;
+  }return Math.max(-.6,n);};
   // Quem come de tudo vê primeiro a comida mais comum; as opções de soja ficam em Trocar.
-  const rank=x=>x.score+repeats(x)*.35+((p.diet||'all')==='all'&&x.items.some(([id])=>['tofu','pts','bebida'].includes(id))?1:0);
+  const rank=x=>x.score+repeats(x)*.35+((p.diet||'all')==='all'&&x.items.some(([id])=>['tofu','pts','bebida'].includes(id)&&!liked.has(id))?1:0);
   let left={kcal:goal.kcal,protein:goal.protein,fat:goal.fat}, shares=1;
   const meals=SLOTS[count].map(([name,kind,share])=>{
     // O que faltou ou sobrou numa refeição é compensado nas próximas, com limite.
     const part=k=>Math.min(1.2*goal[k]*share,Math.max(.8*goal[k]*share,left[k]*share/shares)), seen=new Set();
-    let options=MENUS[kind].map((m,i)=>fitMenu(m,i,blocked,part('kcal'),part('protein'),part('fat'))).filter(x=>x&&!seen.has(x.key)&&seen.add(x.key));
+    let options=MENUS[kind].map((m,i)=>fitMenu(m,i,blocked,liked,part('kcal'),part('protein'),part('fat'))).filter(x=>x&&!seen.has(x.key)&&seen.add(x.key));
     const close=options.filter(x=>x.off<=.08);if(close.length>1)options=close;
-    options.sort((a,b)=>rank(a)-rank(b));
+    options.sort((a,b)=>rank(a)+bias(a,name)-rank(b)-bias(b,name));
+    const own=habitMenu(habits[name],kind,blocked,liked,{kcal:part('kcal'),protein:part('protein'),fat:part('fat')});
+    if(own)options=[own,...options.filter(x=>x.key!==own.key)];
     if(options[0]){options[0].items.forEach(([id])=>used.set(id,(used.get(id)||0)+1));const t=sumItems(options[0].items);for(const k in left)left[k]-=t[k];}
-    shares-=share;return {name,options,at:0};
+    shares-=share;return {name,options,at:0,told:!!habits[name]?.trim()};
   });
   return {profile:p,goal,meals};
 }
 function itemText([id,n],p){
   const f=FOODS[id], q=(Math.floor(n)||'')+(n%1?'½':''), free=(p.avoid||[]).includes('lactose')?' sem lactose':'';
-  return `${q} ${f[n>1?7:6].replace('*',free)} (${fmt(f[4]*n)}\u00a0${['leite','bebida'].includes(id)?'mL':'g'})`;
+  return `${q} ${f[n>1?7:6].replace('*',free)} (${fmt(f[4]*n)}\u00a0${KIND[id]==='drink'?'mL':'g'})`;
 }
 const menuText=(option,p)=>option.items.map(x=>itemText(x,p)).join('\n');
 function profileCalc(p){
@@ -784,17 +945,37 @@ function profileCalc(p){
   const ree=10*p.mass+6.25*p.stature-5*p.age+(male?5:-161), fat=1.2*bmi+0.23*p.age-(male?10.8:0)-5.4;
   return {bmi,ree,maintenance:Math.round(ree*p.activity),fat:bmi>=13.9&&bmi<=40.9&&fat>0&&fat<100?fat:null,min:18.5*meters*meters,max:25*meters*meters,water:male?2.5:2};
 }
-const guide=$('guide'), STEPS=5;let step=0, suggestion=null;
+const guide=$('guide'), STEPS=6;let step=0, suggestion=null;
+const HABIT_HINTS={'Café da manhã':'Ex.: pão com ovo e café com leite','Lanche da manhã':'Ex.: uma banana','Almoço':'Ex.: arroz, feijão, bife e salada','Lanche da tarde':'Ex.: iogurte ou biscoito','Jantar':'Ex.: igual ao almoço, ou sopa','Ceia':'Ex.: leite com aveia'};
+for(const [name,hint] of Object.entries(HABIT_HINTS)){
+  const box=node('div'), label=node('label',name,'field'), input=node('textarea'), info=node('p',undefined,'muted saveState');
+  input.maxLength=300;input.rows=2;input.placeholder=hint;input.dataset.habit=name;info.setAttribute('aria-live','polite');
+  input.addEventListener('input',()=>{clearTimeout(input.wait);input.wait=setTimeout(()=>showHabit(input),350);});
+  label.append(input);box.append(label,info);$('habitFields').append(box);
+}
+const habitInputs=()=>[...guide.querySelectorAll('[data-habit]')];
+function habitText(input){const t=input.value.trim();return /^(?:e\s+)?(?:o\s+)?(?:igual|mesm[oa])\b.*almoco/.test(normalizedHeader(t))?guide.querySelector('[data-habit="Almoço"]').value.trim():t;}
+function showHabit(input){
+  const text=habitText(input), info=input.closest('div').querySelector('p');if(!text){info.textContent='';return;}
+  const r=readHabit(text), parts=[];
+  parts.push(r.foods.length?`Entendi: ${joinNames(r.foods.map(foodName))}.`:'Ainda não reconheci alimentos aqui.');
+  if(r.out.length)parts.push(`Fica fora do plano diário: ${joinNames(r.out)}.`);
+  if(r.unknown.length)parts.push(`Não conheço: ${joinNames(r.unknown.slice(0,4))}. Tente outro nome.`);
+  info.textContent=parts.join(' ');
+}
+function showHabitFields(){const names=SLOTS[Number(guide.elements.count.value)].map(x=>x[0]);for(const x of habitInputs()){x.closest('div').hidden=!names.includes(x.dataset.habit);showHabit(x);}}
 const picked=name=>[...guide.querySelectorAll(`[name=${name}]:checked`)].map(x=>x.value);
 function fillGuide(p,mass){
   guide.reset();const f=guide.elements, last=latestWeight();
   f.mass.value=mass!=null?fmt(mass,2):p?fmt(p.mass,2):last?fmt(last.value,2):'';f.stature.value=p?.stature??data.height??'';f.age.value=p?.age??'';f.sex.value=p?.sex??'';f.count.value=p?.count??5;
-  for(const [name,values] of [['goal',[p?.goal]],['activity',[String(p?.activity)]],['diet',[p?.diet||'all']],['avoid',p?.avoid||[]],['dislikes',p?.dislikes||[]]])for(const x of guide.querySelectorAll(`[name=${name}]`))x.checked=values.includes(x.value);
+  for(const [name,values] of [['goal',[p?.goal]],['activity',[String(p?.activity)]],['diet',[p?.diet||'all']],['avoid',p?.avoid||[]],['dislikes',p?.dislikes||[]],['style',p?.style||[]]])for(const x of guide.querySelectorAll(`[name=${name}]`))x.checked=values.includes(x.value);
+  for(const x of habitInputs())x.value=p?.habits?.[x.dataset.habit]||'';
 }
 function showStep(n,focus=true){
   step=n;guide.hidden=false;$('guideStop').hidden=true;$('guideError').hidden=true;$('guideNext').hidden=false;
   for(const x of guide.querySelectorAll('[data-step]'))x.hidden=Number(x.dataset.step)!==n;
   $('guideStep').textContent=`Pergunta ${n+1} de ${STEPS}`;$('guideBar').style.width=`${(n+1)/STEPS*100}%`;$('guideBack').hidden=n===0;$('guideNext').textContent=n===STEPS-1?'Ver sugestão':'Continuar';
+  if(n===5)showHabitFields();
   if(focus){guide.querySelector(`[data-step="${n}"] legend`).focus({preventScroll:true});window.scrollTo(0,0);}
 }
 function openGuide(n=0,mass){suggestion=null;fillGuide(data.profile,mass);showStep(n);renderProfile();}
@@ -832,7 +1013,7 @@ guide.onsubmit=e=>{
   // Repete as checagens de segurança, caso a pessoa tenha voltado e mudado algo.
   for(const n of [0,1,2,3]){step=n;if(!checkStep()){if($('guideStop').hidden){const text=$('guideError').textContent;showStep(n);guideFail(text);}return;}}
   step=STEPS-1;
-  showSuggestion({...readBody(),activity:Number(picked('activity')[0]),goal:picked('goal')[0],diet:picked('diet')[0],avoid:picked('avoid'),dislikes:picked('dislikes'),count:Number(guide.elements.count.value),date:civil(new Date())});
+  showSuggestion({...readBody(),activity:Number(picked('activity')[0]),goal:picked('goal')[0],diet:picked('diet')[0],avoid:picked('avoid'),dislikes:picked('dislikes'),count:Number(guide.elements.count.value),style:picked('style'),habits:Object.fromEntries(habitInputs().filter(x=>!x.closest('div').hidden&&x.value.trim()).map(x=>[x.dataset.habit,habitText(x)])),date:civil(new Date())});
 };
 $('guideBack').onclick=()=>showStep($('guideStop').hidden?step-1:step);
 $('closeGuide').onclick=()=>{guide.hidden=true;renderProfile();window.scrollTo(0,0);};
@@ -849,7 +1030,81 @@ function closeInvite(){try{localStorage.setItem(INVITE_KEY,'depois');}catch{}$('
 $('inviteLater').onclick=()=>{closeInvite();showNotice('Você encontra a reavaliação em Configurações.',false);};
 // Só para quem já usava o app e ainda não respondeu às perguntas novas.
 let newcomer=!Object.keys(data.days).length&&!data.profile;
-function renderInvite(){$('invite').hidden=newcomer||!!data.profile?.goal||inviteAnswered();}
+function renderInvite(){
+  // Um convite por vez, para não empurrar o diário para baixo.
+  const bring=needsBring(), install=!bring&&shouldAskInstall();
+  $('bringCard').hidden=!bring;$('installCard').hidden=!install;
+  $('invite').hidden=bring||install||newcomer||!!data.profile?.goal||inviteAnswered();
+}
+// ---- Tela inicial ----
+const INSTALL_KEY='prato-tela-inicial', BRING_KEY='prato-sem-registros-antigos';
+const readFlag=k=>{try{return localStorage.getItem(k);}catch{return null;}}, writeFlag=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const isAndroid=()=>/Android/.test(navigator.userAgent);
+const insideApp=()=>/FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Line\//.test(navigator.userAgent);
+const hasData=()=>!!data.profile||Object.values(data.days).some(hasRecord);
+let installEvent=null;
+function shouldAskInstall(){return !installed()&&(isIOS()||isAndroid())&&![civil(new Date()),'sim'].includes(readFlag(INSTALL_KEY));}
+// No iPhone, o app da tela inicial não enxerga os registros feitos no navegador.
+function needsBring(){return installed()&&isIOS()&&!hasData()&&!readFlag(BRING_KEY);}
+function finishInstall(){writeFlag(INSTALL_KEY,'sim');$('installDialog').close();renderInvite();}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('installRow').hidden=false;});
+window.addEventListener('appinstalled',()=>{installEvent=null;finishInstall();showNotice('Prato adicionado à tela inicial.',false);});
+const ICONS={share:'<path d="M12 15V3m-4 4 4-4 4 4M7 11H5.500v9.500h13V11H17"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',dots:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',add:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7m-3.500-3.500h7"/>'};
+function stepItem(...parts){const li=node('li');for(const x of parts){if(typeof x==='string')li.append(x);else if(x.icon){const svg=svgNode('svg',{class:'ico',viewBox:'0 0 24 24','aria-hidden':'true'});svg.innerHTML=ICONS[x.icon];li.append(svg);}else li.append(x);}return li;}
+function installSteps(){
+  if(insideApp())return [stepItem('Você abriu o Prato dentro de outro aplicativo. Toque no menu ',{icon:'more'},' desta tela.'),stepItem(`Escolha ${isIOS()?'“Abrir no Safari”':'“Abrir no Chrome”'} ou “Abrir no navegador”.`),stepItem('Lá, toque de novo em Adicionar.')];
+  if(isIOS()){
+    const list=[];
+    if(hasData()){const b=btn('Copiar registros');b.onclick=()=>copyData(b);const box=node('div');box.append(b);list.push(stepItem('Copie seus registros, para não começar do zero.',box));}
+    list.push(stepItem('Toque em Compartilhar ',{icon:'share'},' na barra do navegador. Se não aparecer, toque antes em ',{icon:'more'},'.'),stepItem('Role a lista e toque em “Adicionar à Tela de Início” ',{icon:'add'},'.'),stepItem('Toque em “Adicionar”, no canto de cima.'));
+    list.push(stepItem(hasData()?'Abra o Prato pelo ícone novo e toque em “Trazer registros” para colar.':'Pronto. Use sempre o ícone novo, porque é nele que seus registros vão ficar.'));return list;
+  }
+  if(isAndroid())return [stepItem('Toque no menu do navegador ',{icon:'dots'},', no canto da tela.'),stepItem('Toque em “Adicionar à tela inicial” ou “Instalar aplicativo” ',{icon:'add'},'.'),stepItem('Confirme em “Adicionar” ou “Instalar”.'),stepItem('Pronto. Seus registros continuam os mesmos.')];
+  return [stepItem('Abra o menu do navegador.'),stepItem('Procure “Instalar Prato” ou “Adicionar à tela inicial” e confirme.')];
+}
+async function startInstall(){
+  $('config').close();
+  if(installEvent){const e=installEvent;installEvent=null;e.prompt();const {outcome}=await e.userChoice;if(outcome==='accepted')finishInstall();return;}
+  $('installSteps').replaceChildren(...installSteps());$('installFinished').hidden=insideApp();$('installDialog').showModal();
+}
+for(const b of document.querySelectorAll('[data-install]'))b.onclick=startInstall;
+$('installFinished').onclick=finishInstall;$('installDone').onclick=finishInstall;
+$('installLater').onclick=()=>{writeFlag(INSTALL_KEY,civil(new Date()));renderInvite();showNotice('Tudo bem. Lembramos outro dia.',false);};
+$('installRow').hidden=installed()||!(isIOS()||isAndroid());
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+for(const id of ['installDialog','bringDialog'])$(id).onclick=e=>{if(e.target===$(id))$(id).close();};
+// ---- Copiar e trazer registros ----
+const COPY_MARK='PRATO1:';
+async function copyData(b){
+  if(!flushNotes())return;sync();const label=b.textContent;
+  try{await navigator.clipboard.writeText(COPY_MARK+JSON.stringify(data));b.textContent='Copiado';}catch{b.textContent='Não foi possível copiar';}
+  setTimeout(()=>{b.textContent=label;},2500);
+}
+for(const b of document.querySelectorAll('[data-copy]'))b.onclick=()=>copyData(b);
+const isObject=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const goodPlan=x=>isObject(x)&&Array.isArray(x.meals)&&x.meals.length<=12&&x.meals.every(m=>isObject(m)&&typeof m.name==='string'&&typeof m.items==='string'&&typeof m.swaps==='string');
+function readCopy(text){
+  const raw=text.trim();if(!raw.startsWith(COPY_MARK))return null;
+  try{
+    const x=JSON.parse(raw.slice(COPY_MARK.length)), textOk=v=>v===undefined||typeof v==='string', numOk=v=>v==null||Number.isFinite(v);
+    if(!goodPlan(x?.template)||!isObject(x.days)||!numOk(x.height))return null;
+    if(!Object.entries(x.days).every(([k,d])=>validDate(k)&&isObject(d)&&goodPlan(d.plan)&&isObject(d.done)&&Number.isFinite(d.water)&&numOk(d.weight)&&numOk(d.kcalLogged)&&textOk(d.extras)&&textOk(d.notes)))return null;
+    if(x.profile!=null&&!(isObject(x.profile)&&['mass','stature','age','activity'].every(k=>Number.isFinite(x.profile[k]))&&['f','m'].includes(x.profile.sex)))return null;
+    return {template:x.template,days:x.days,height:x.height??null,profile:x.profile??null};
+  }catch{return null;}
+}
+for(const b of document.querySelectorAll('[data-bring]'))b.onclick=()=>{$('config').close();$('bringText').value='';$('bringError').hidden=true;$('bringDialog').showModal();};
+$('bringSkip').onclick=()=>{writeFlag(BRING_KEY,'sim');renderInvite();};
+$('bringSave').onclick=()=>{
+  const next=readCopy($('bringText').value);
+  if(!next){$('bringError').hidden=false;$('bringError').textContent='Não reconhecemos esse texto. Volte ao Prato de origem, toque em Copiar registros e cole tudo aqui.';return;}
+  if(!flushNotes()||!leavePlan())return;sync();
+  if(hasData()&&!confirm('Já existem registros aqui. Eles serão substituídos pelos copiados. Continuar?'))return;
+  const old=data;if(!save(next))return;
+  newcomer=false;undoState={snapshot:old,reverse:false,date};suggestion=null;guide.hidden=true;$('bringDialog').close();tab='daily';date=civil(new Date());render(true);window.scrollTo(0,0);showNotice('Registros recuperados.',true);
+};
 $('manualPlan').onclick=()=>{guide.hidden=true;selectTab('settings');};
 $('newMenu').onclick=()=>{if(data.profile?.goal)showSuggestion(data.profile);else openGuide(0);};
 $('editAnswers').onclick=()=>{const p=suggestion.profile;suggestion=null;if(guide.elements.mass.value==='')fillGuide(p);showStep(0);renderProfile();};
@@ -866,9 +1121,12 @@ function renderSuggestion(){
   $('suggestWhy').textContent=`Seu corpo gasta cerca de ${fmt(goal.maintenance)} kcal por dia, somando repouso e rotina. ${diff<-20?`Para emagrecer aos poucos, a meta fica ${fmt(-diff)} kcal abaixo disso, sem passar do mínimo do seu corpo em repouso.`:diff>20?`Para ganhar massa, a meta fica ${fmt(diff)} kcal acima disso.`:'A meta acompanha esse gasto.'} A proteína considera o seu peso e objetivo, a gordura fica em 30% das calorias e o carboidrato completa o resto. A água segue a referência europeia para adultos, descontando o que já vem dos alimentos. São estimativas: acompanhe o peso por algumas semanas e ajuste.`;
   $('suggestMeals').replaceChildren(...meals.map((m,i)=>{
     const o=m.options[m.at], box=node('div',undefined,'suggestMeal'), head=node('div',undefined,'head'), title=node('div'), list=node('ul');
-    title.append(node('h3',m.name),node('p',`Cerca de ${fmt(sumItems(o.items).kcal)} kcal`,'muted'));head.append(title);
+    title.append(node('h3',m.name),node('p',`${o.habit?'Do seu jeito, cerca':`Opção ${m.at+1} de ${m.options.length}, cerca`} de ${fmt(sumItems(o.items).kcal)} kcal`,'muted'));head.append(title);
     if(m.options.length>1){const b=btn('Trocar');b.setAttribute('aria-label',`Trocar ${m.name}`);b.dataset.swap=i;b.onclick=()=>{m.at=(m.at+1)%m.options.length;renderSuggestion();$('suggestMeals').querySelector(`[data-swap="${i}"]`).focus({preventScroll:true});};head.append(b);}
-    list.append(...o.items.map(x=>node('li',itemText(x,p))));box.append(head,list);return box;}));
+    list.append(...o.items.map(x=>node('li',itemText(x,p))));box.append(head,list);
+    const say=[];if(o.habit){if(o.added.length)say.push(`Acrescentamos ${joinNames(o.added.map(foodName))} para completar.`);if(o.restricted.length)say.push(`Tiramos ${joinNames(o.restricted)} por causa das suas restrições.`);if(o.removed.length)say.push(`Ficou de fora para caber na meta: ${joinNames([...new Set(o.removed)])}. Pode entrar de vez em quando.`);}
+    else if(m.told&&!m.options[0].habit)say.push('Não deu para montar esta refeição só com o que você escreveu. Esta é a opção mais próxima.');
+    if(say.length)box.append(node('p',say.join(' '),'muted saveState'));return box;}));
   const t=sumItems(meals.flatMap(m=>m.options[m.at].items));
   $('suggestTotal').textContent=`Total do dia: cerca de ${fmt(t.kcal)} kcal e ${fmt(t.protein)} g de proteína.`;
   const low=[];if(t.kcal<goal.kcal*.93)low.push('Este cardápio fica abaixo da sua meta de calorias. Aumente as porções conforme a fome ou inclua mais um lanche.');if(t.protein<goal.protein*.88)low.push(`Com as suas restrições, este cardápio fica abaixo da meta de ${fmt(goal.protein)} g de proteína. Um nutricionista pode ajudar a completar.`);if(p.diet==='vegan')low.push('Na alimentação vegana, a vitamina B12 costuma precisar de suplemento. Confirme com um profissional.');
