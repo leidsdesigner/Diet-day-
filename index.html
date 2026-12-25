@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Diet day</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
@@ -219,7 +219,7 @@ dialog [data-reassess],dialog .wideBtn{width:100%;background:var(--accentTint);c
 .steps li::before{content:counter(s);position:absolute;left:0;top:0;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accentTint);color:var(--accent);font-weight:700}
 .steps .ico{width:22px;height:22px;vertical-align:-5px;color:var(--accent)}
 .steps button{margin-top:8px;background:var(--accentTint);color:var(--accent)}
-dialog>button.wide{width:100%}
+dialog>button.wide,#pickDiet{width:100%}
 .dietMeal{margin:0;padding:18px 0;border-top:1px solid var(--line)}
 .dietMeal .field+.field,.dietMeal details{margin-top:12px}
 .dietMeal textarea{min-height:96px}
@@ -293,10 +293,14 @@ dialog>button.wide{width:100%}
 <section id="planIntro" class="card"><h2>Monte seu plano alimentar</h2><p class="muted">Responda a seis perguntas, incluindo o que você já come. O app calcula suas metas e sugere um cardápio, que você confere antes de salvar.</p><button type="button" class="accent formActions" id="startGuide">Começar</button></section>
 <section id="dietIntro" class="card"><h2>Já tem uma dieta?</h2><p class="muted">Traga a que o nutricionista passou, ou a que você já segue. O app organiza por refeição e você confere antes de salvar.</p><button type="button" class="formActions" data-diet>Trazer minha dieta</button></section>
 <form id="dietForm" class="card" novalidate hidden><div class="guideTop"><p class="muted" id="dietStep"></p><button type="button" class="textBtn" id="closeDiet">Fechar</button></div>
-<div id="dietPaste"><h2 tabindex="-1">Cole a sua dieta</h2><p class="muted">Copie o texto do PDF, do WhatsApp ou do e-mail e cole aqui. Ele não sai do seu aparelho.</p><label class="field formActions">Texto da dieta<textarea id="dietText" maxlength="30000" autocomplete="off" placeholder="Café da manhã (7h)&#10;2 fatias de pão integral&#10;1 ovo mexido&#10;&#10;Almoço&#10;4 colheres de arroz&#10;..."></textarea></label>
-<details class="profileHelp"><summary>Está em PDF, foto ou papel?</summary><p class="muted"><b>PDF:</b> abra o arquivo, toque e segure sobre o texto, escolha Selecionar tudo e depois Copiar.</p><p class="muted"><b>Foto ou papel no iPhone:</b> abra a foto, toque e segure sobre o texto e copie.</p><p class="muted"><b>Foto ou papel no Android:</b> abra a foto no Google Lens, toque em Texto e copie.</p></details>
-<p id="dietError" class="error" role="alert" hidden></p><div class="row formActions"><button type="button" class="accent" id="readDiet">Organizar dieta</button><button type="button" id="typeDiet">Prefiro digitar</button></div></div>
+<div id="dietPaste"><h2 tabindex="-1">Traga a sua dieta</h2><p class="muted">Escolha o PDF ou uma foto da dieta. A leitura acontece aqui: nada sai do seu aparelho.</p>
+<input type="file" id="dietFile" accept="application/pdf,image/*" multiple hidden><button type="button" class="accent wide formActions" id="pickDiet">Escolher PDF ou foto</button>
+<div id="dietReading" class="formActions" hidden><p id="dietReadingText" role="status"></p><div class="progress" aria-hidden="true"><i id="dietBar"></i></div><button type="button" class="textBtn" id="stopReading">Cancelar</button></div>
+<p class="muted formActions">Para a foto sair boa: papel reto, boa luz, sem sombra e só a dieta na imagem. Letra de mão costuma falhar. A primeira foto baixa cerca de 5 MB.</p>
+<p id="dietError" class="error" role="alert" hidden></p><label class="field formActions">Ou cole o texto da dieta<textarea id="dietText" maxlength="30000" autocomplete="off" placeholder="Café da manhã (7h)&#10;2 fatias de pão integral&#10;1 ovo mexido&#10;&#10;Almoço&#10;4 colheres de arroz&#10;..."></textarea></label>
+<div class="row formActions"><button type="button" id="readDiet">Organizar texto</button><button type="button" id="typeDiet">Prefiro digitar</button></div></div>
 <div id="dietReview" hidden><h2 tabindex="-1">Confira antes de salvar</h2><p class="muted" id="dietFound"></p>
+<p id="dietDoubt" class="formActions" hidden></p>
 <label class="field formActions" id="dietDayBox" hidden>Sua dieta muda conforme o dia. Qual você quer usar?<select id="dietDay"></select></label>
 <div id="dietMeals" class="formActions"></div><button type="button" id="dietAdd">Adicionar refeição</button>
 <h3 class="formActions">Metas por dia</h3><p class="muted">Se a sua dieta não informa, deixe em branco.</p><div class="fields formActions"><label class="field">Calorias (kcal)<input id="dietKcal" type="number" min="1" max="99999" inputmode="numeric"></label><label class="field">Proteína (g)<input id="dietProtein" type="number" min="1" max="9999" inputmode="numeric"></label><label class="field full">Água (litros ou mL)<input id="dietWater" type="text" inputmode="decimal" maxlength="14" placeholder="Ex.: 2,5 ou 2500"></label></div>
@@ -1188,7 +1192,7 @@ function parseDiet(raw,pick=0){
   const number=t=>Number(/^\d{1,3}(?:\.\d{3})+$/.test(t)?t.replace(/\./g,''):t.replace(',','.'));
   const read=list=>{
     const meals=[], goals={}, notes=[], left=[];let now=[], mode='left';
-    const put=line=>{const text=line.replace(/^[^\p{L}\d(½¼¾⅓⅔]+/u,'').trim();if(!text)return;if(mode==='notes')notes.push(text);else if(mode==='left')left.push(text);else for(const m of now)m[mode].push(text);};
+    const put=line=>{const text=line.replace(/^[^\p{L}\d(½¼¾⅓⅔]+/u,'').trim();if(!text)return;if(mode==='notes')notes.push(text);else if(mode==='left')left.push(text);else for(const m of now)m[mode].push(text.replace(/\s*\|\s*/g,' – '));};
     // Metas do dia. Dentro de uma refeição só valem se o texto disser que são do dia.
     const goal=line=>{
       const t=fold(line), inMeal=['items','swaps'].includes(mode), daily=/\b(?:vet|meta|diari[oa]s?|dia|valor energetico)\b/.test(t);let hit=false;
@@ -1248,6 +1252,97 @@ function parseDiet(raw,pick=0){
   return {...one,goals:Object.assign({},...all.map(x=>x.goals),one.goals),notes:one.notes||all.at(-1).notes,days:days.map(d=>d.name)};
 }
 const diet=$('dietForm');
+/* ---- Ler PDF e foto ----
+   pdf.js e Tesseract ficam na pasta leitor/ e só carregam quando a pessoa escolhe um arquivo. */
+let fromPhoto=false, reading=0, ocr=null;
+const readerUrl=path=>new URL(`leitor/${path}`,document.baseURI).href;
+const readFail=text=>Object.assign(Error(text),{friendly:true});
+function readingAt(text,part){$('dietReadingText').textContent=text;$('dietBar').style.width=`${Math.round(Math.min(1,part)*100)}%`;}
+// Junta os pedaços de cada linha pela posição na página. Um espaço largo indica outra coluna da tabela.
+function pageLines(items){
+  const parts=items.filter(x=>x.str?.trim()).map(x=>({text:x.str,x:x.transform[4],y:x.transform[5],w:x.width,h:Math.abs(x.transform[3])||Math.abs(x.height)||10}));
+  parts.sort((a,b)=>b.y-a.y);const rows=[];
+  for(const p of parts){const row=rows.find(r=>Math.abs(r.y-p.y)<Math.min(r.h,p.h)*.5);if(row)row.parts.push(p);else rows.push({y:p.y,h:p.h,parts:[p]});}
+  return rows.map(r=>{let line='', end=null;for(const p of r.parts.sort((a,b)=>a.x-b.x)){if(end!==null){const gap=p.x-end;line+=gap>r.h*1.6?' | ':gap>r.h*.12?' ':'';}line+=p.text;end=p.x+p.w;}return line.replace(/ {2,}/g,' ').trim();}).join('\n');
+}
+// Foto: diminui, tira a cor e compensa sombra comparando cada ponto com a claridade em volta.
+function cleanPhoto(source,width,height){
+  const k=Math.min(1,2400/Math.max(width,height)), up=k===1?Math.min(2,Math.max(1,1500/Math.max(width,height))):k, w=Math.round(width*up), h=Math.round(height*up);
+  const make=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c;};
+  const c=make(w,h), g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(source,0,0,w,h);
+  const img=g.getImageData(0,0,w,h), d=img.data, cell=Math.max(16,Math.round(Math.max(w,h)/60)), cw=Math.ceil(w/cell)+1, ch=Math.ceil(h/cell)+1, grey=new Uint8Array(w*h);
+  for(let i=0;i<grey.length;i++)grey[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
+  const paper=new Float32Array(cw*ch);
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const bin=new Uint16Array(256);let n=0;for(let j=Math.max(0,(y-1)*cell);j<Math.min(h,(y+1)*cell);j+=2)for(let i=Math.max(0,(x-1)*cell);i<Math.min(w,(x+1)*cell);i+=2){bin[grey[j*w+i]]++;n++;}let v=255,left=n*.15;while(v>0&&(left-=bin[v])>0)v--;paper[y*cw+x]=Math.max(40,v);}
+  for(let y=0;y<h;y++){const gy=y/cell, y0=Math.floor(gy), fy=gy-y0;for(let x=0;x<w;x++){
+    const gx=x/cell, x0=Math.floor(gx), fx=gx-x0, a=y0*cw+x0, b=paper[a]*(1-fx)*(1-fy)+paper[a+1]*fx*(1-fy)+paper[a+cw]*(1-fx)*fy+paper[a+cw+1]*fx*fy, i=y*w+x;
+    d[i*4]=d[i*4+1]=d[i*4+2]=Math.min(255,grey[i]/b*255);d[i*4+3]=255;}}
+  g.putImageData(img,0,0);return c;
+}
+async function photoText(canvas,onPart){
+  if(!ocr){
+    const lib=(await import(readerUrl('foto/tesseract.esm.min.js'))).default;let boot=true;const job={onPart};
+    const worker=await lib.createWorker('por',1,{workerPath:readerUrl('foto/worker.min.js'),corePath:readerUrl('foto/tesseract-core-simd-lstm.wasm.js'),langPath:readerUrl('foto').replace(/\/$/,''),workerBlobURL:false,logger:m=>{if(m.status==='recognizing text')job.onPart(m.progress);else if(boot)job.onPart(0);},errorHandler:()=>{}});
+    boot=false;await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});ocr={worker,job};
+  }
+  ocr.job.onPart=onPart;const {data}=await ocr.worker.recognize(canvas);
+  return {text:data.text.replace(/ {4,}/g,' | ').replace(/^[ |]+|[ |]+$/gm,'').replace(/ \| [^\d\s]$/gm,'').replace(/(\d) 9(?=\)|$)/gm,'$1 g'),sure:data.confidence};
+}
+async function photoFile(source,width,height,step,part,share){
+  readingAt(`${step} Isso pode levar um minuto.`,part);
+  const r=await photoText(cleanPhoto(source,width,height),x=>readingAt(`${step} Isso pode levar um minuto.`,part+share*x));
+  fromPhoto=true;return r.text;
+}
+async function pdfFile(file,alive,name,part,share){
+  const lib=await import(readerUrl('pdf/pdf.min.mjs'));lib.GlobalWorkerOptions.workerSrc=readerUrl('pdf/pdf.worker.min.mjs');
+  const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,enableXfa:false,stopAtErrors:false,verbosity:0});
+  try{
+    let pdf;try{pdf=await task.promise;}catch(e){throw readFail(e?.name==='PasswordException'?'Este PDF tem senha. Abra o arquivo, copie o texto e cole abaixo.':'Não conseguimos abrir este PDF. Copie o texto dele e cole abaixo.');}
+    if(pdf.numPages>30)throw readFail('Este PDF tem mais de 30 páginas. Envie só as páginas da dieta, ou copie e cole o texto.');
+    const out=[];
+    for(let n=1;n<=pdf.numPages;n++){
+      if(!alive())return '';const at=part+share*(n-1)/pdf.numPages, label=pdf.numPages>1?`${name}, página ${n} de ${pdf.numPages}.`:`${name}.`;readingAt(`Lendo ${label}`,at);
+      const page=await pdf.getPage(n);let text=pageLines((await page.getTextContent()).items);
+      // Página escaneada: não tem texto, só imagem.
+      if(text.replace(/[^\p{L}]/gu,'').length<15&&(await page.getOperatorList()).fnArray.some(f=>[lib.OPS.paintImageXObject,lib.OPS.paintInlineImageXObject,lib.OPS.paintImageMaskXObject].includes(f))){
+        const base=page.getViewport({scale:1}), view=page.getViewport({scale:2200/Math.max(base.width,base.height)}), c=document.createElement('canvas');c.width=Math.ceil(view.width);c.height=Math.ceil(view.height);
+        await page.render({canvas:c,canvasContext:c.getContext('2d'),viewport:view}).promise;if(!alive())return '';
+        text=await photoFile(c,c.width,c.height,`Lendo ${label}`,at,share/pdf.numPages);
+      }
+      out.push(text);page.cleanup();
+    }
+    return out.join('\n');
+  }finally{task.destroy();}
+}
+function stopReader(){reading++;$('dietReading').hidden=true;$('pickDiet').disabled=$('readDiet').disabled=$('typeDiet').disabled=false;if(ocr){ocr.worker.terminate();ocr=null;}}
+async function readFiles(files){
+  const turn=++reading, alive=()=>turn===reading&&!diet.hidden;fromPhoto=false;$('dietError').hidden=true;$('dietReading').hidden=false;$('pickDiet').disabled=$('readDiet').disabled=$('typeDiet').disabled=true;readingAt('Abrindo o arquivo.',0);
+  let problem='';
+  try{
+    if(files.length>8)throw readFail('Escolha até 8 arquivos por vez.');
+    const out=[];
+    for(const [i,file] of files.entries()){
+      const share=1/files.length, part=i*share, pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
+      if(file.size>25e6)throw readFail('O arquivo passa de 25 MB. Tente uma versão menor.');
+      if(pdf)out.push(await pdfFile(file,alive,files.length>1?`o arquivo ${i+1} de ${files.length}`:'o PDF',part,share));
+      else{
+        let image;try{image=await createImageBitmap(file);}catch{throw readFail('Não conseguimos abrir esta imagem. Use uma foto JPG ou PNG, ou um PDF.');}
+        try{out.push(await photoFile(image,image.width,image.height,files.length>1?`Lendo a foto ${i+1} de ${files.length}.`:'Lendo a foto.',part,share));}finally{image.close();}
+      }
+      if(!alive())return;
+    }
+    const text=out.join('\n').trim();
+    if(text.replace(/[^\p{L}]/gu,'').length<10)throw readFail('Não encontramos texto nesse arquivo. Tente uma foto mais nítida, ou cole o texto abaixo.');
+    $('dietText').value=text;
+  }catch(e){problem=e?.friendly?e.message:'Não foi possível ler agora. Confira a internet na primeira leitura e tente de novo, ou cole o texto abaixo.';}
+  if(turn!==reading)return;stopReader();
+  if(problem){$('dietError').hidden=false;$('dietError').textContent=problem;return;}
+  $('readDiet').click();
+}
+$('pickDiet').onclick=()=>$('dietFile').click();
+$('dietFile').onchange=()=>{const files=[...$('dietFile').files];$('dietFile').value='';if(files.length)readFiles(files);};
+$('stopReading').onclick=stopReader;
+$('dietText').addEventListener('input',()=>{if(!$('dietText').value.trim())fromPhoto=false;});
 function dietPage(review){
   $('dietPaste').hidden=review;$('dietReview').hidden=!review;$('dietError').hidden=true;$('dietSaveError').hidden=true;
   $('dietStep').textContent=review?'Passo 2 de 2':'Passo 1 de 2';renderProfile();window.scrollTo(0,0);
@@ -1255,7 +1350,7 @@ function dietPage(review){
 }
 function openDiet(){
   if(!leavePlan())return;selectTab('profile');if(tab!=='profile')return;
-  suggestion=null;guide.hidden=true;diet.hidden=false;$('dietAll').checked=true;$('dietText').value='';dietPage(false);
+  suggestion=null;guide.hidden=true;stopReader();fromPhoto=false;diet.hidden=false;$('dietAll').checked=true;$('dietText').value='';dietPage(false);
 }
 function dietMeal(m){
   const box=node('div',undefined,'dietMeal'), field=(label,key,tag)=>{const l=node('label',label,'field'), x=node(tag);x.dataset.key=key;x.value=m[key];l.append(x);return l;};
@@ -1270,12 +1365,15 @@ function fillDiet(r,typed){
   $('dietMeals').replaceChildren(...r.meals.map(dietMeal));dietLimit();
   $('dietKcal').value=r.goals.kcal??'';$('dietProtein').value=r.goals.protein??'';$('dietWater').value=r.goals.water?`${r.goals.water} mL`:'';$('dietNotes').value=r.notes;
   $('dietLeftBox').hidden=!r.left.length;$('dietLeft').textContent=r.left.join('\n');
-  $('dietFound').textContent=typed?'Preencha as refeições como na sua dieta. As que ficarem vazias não entram.':`Encontramos ${r.meals.length===1?'1 refeição':`${r.meals.length} refeições`}. Compare com a sua dieta e corrija o que precisar.`;
+  $('dietFound').textContent=typed?'Preencha as refeições como na sua dieta. As que ficarem vazias não entram.':`Encontramos ${r.meals.length===1?'1 refeição':`${r.meals.length} refeições`}. ${fromPhoto?'A leitura de foto pode trocar letras e números: confira cada quantidade.':'Compare com a sua dieta e corrija o que precisar.'}`;
+  // Quantidades que a leitura de foto costuma errar: número grudado em palavra ou grande demais.
+  const doubt=!typed&&fromPhoto?r.meals.flatMap(m=>`${m.items}\n${m.swaps}`.split('\n')).filter(x=>/\d{4,}|\d(?!(?:ml|kg|mg|gr?|un|cs|cp|x|h)(?![a-zà-ú]))[a-zà-ú]{2,}|[a-zà-ú]\d|\d9\s*(?:$|\)|de\s|–)/i.test(x)||[...x.matchAll(/(\d+)\s*(?:g|gr|gramas|ml)(?![a-zà-ú])/gi)].some(y=>Number(y[1])>=600)):[];
+  $('dietDoubt').hidden=!doubt.length;$('dietDoubt').textContent=doubt.length?`Compare com a foto, pode haver número errado: ${doubt.slice(0,6).map(x=>`“${x}”`).join(', ')}.`:'';
   const now=data.days[civil(new Date())]?.plan||data.template;$('dietReplace').hidden=!(now.kcal||now.meals.some(m=>m.items));
 }
 function readDietText(pick){
   const r=parseDiet($('dietText').value,pick);
-  if(!r.meals.length){$('dietError').hidden=false;$('dietError').textContent=$('dietText').value.trim()?'Não achamos os nomes das refeições. Escreva o nome antes de cada uma, como “Café da manhã” ou “Almoço”, ou escolha “Prefiro digitar”.':'Cole o texto da sua dieta para continuar.';return false;}
+  if(!r.meals.length){$('dietError').hidden=false;$('dietError').textContent=$('dietText').value.trim()?'Não achamos os nomes das refeições. Escreva o nome antes de cada uma, como “Café da manhã” ou “Almoço”, ou escolha “Prefiro digitar”.':'Escolha um arquivo ou cole o texto da sua dieta.';return false;}
   $('dietDayBox').hidden=r.days.length<2;fillDiet(r);return r;
 }
 for(const b of document.querySelectorAll('[data-diet]'))b.onclick=openDiet;
@@ -1288,7 +1386,7 @@ $('typeDiet').onclick=()=>{$('dietDayBox').hidden=true;fillDiet({meals:['Café d
 $('dietAdd').onclick=()=>{const box=dietMeal({name:'',items:'',swaps:''});$('dietMeals').append(box);dietLimit();box.querySelector('input').focus();};
 $('dietKeepLeft').onclick=()=>{$('dietNotes').value=[$('dietNotes').value.trim(),$('dietLeft').textContent].filter(Boolean).join('\n');$('dietLeftBox').hidden=true;};
 $('dietBack').onclick=()=>dietPage(false);
-$('closeDiet').onclick=()=>{diet.hidden=true;renderProfile();window.scrollTo(0,0);};
+$('closeDiet').onclick=()=>{stopReader();diet.hidden=true;renderProfile();window.scrollTo(0,0);};
 diet.onsubmit=e=>{
   e.preventDefault();if($('dietReview').hidden){$('readDiet').click();return;}
   const fail=(text,x)=>{$('dietSaveError').hidden=false;$('dietSaveError').textContent=text;x?.focus();};
