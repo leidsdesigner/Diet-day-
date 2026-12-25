@@ -30,6 +30,10 @@ button,input,textarea,.datewrap,.todayBtn,.gearBtn,.datebar button{background:#1
 .pill{background:#1c1c1c}.progress{background:#292929}.progress i{background:#bcbcbc}.calorieTrack,.textBtn,.details,.calorieBtn{background:transparent}.tabInner button:not([aria-current='page']){background:transparent}.accent,.mealToggle[aria-pressed='true'] .check{background:var(--shine);border-color:transparent}
 .mealToggle{background:transparent}.check{border-color:#7c7c7c}.notice{background:#e2e2e2;color:#111}.notice button{background:transparent;color:#323e15}:focus-visible,.datewrap:focus-within{outline-color:#dedede}
 
+/* Cadastro local, com as mesmas superfícies e controles do diário. */
+.tabInner{grid-template-columns:repeat(4,minmax(0,1fr))}.profileGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:13px 0}.profileGrid>div{padding:10px;border:1px solid var(--line);border-radius:12px;min-width:0}.profileGrid dt{color:var(--rose);font-size:.75rem}.profileGrid dd{margin:4px 0 0;font-weight:720;font-size:1.05rem;overflow-wrap:anywhere}.profileHelp{margin:12px 0 0}.profileHelp summary{color:var(--pink);min-height:44px;display:list-item;cursor:pointer;padding-block:10px}.profileHelp a{color:var(--pink);text-underline-offset:3px}.profileHelp p+p{margin-top:8px}.macroFields{grid-template-columns:repeat(3,minmax(0,1fr))}.macroFields input{padding-inline:7px}.profileField{min-width:0;min-height:44px;width:100%;font:inherit;color:var(--ink);background:#171717;border:1px solid var(--line);border-radius:12px;padding:8px}.profileStatus{margin-top:9px}.kcalReview{margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:10px}.profileHelp p{overflow-wrap:anywhere}
+.weekly>summary{min-height:44px;cursor:pointer;display:list-item;padding:6px 0 4px;color:var(--pink);font-family:Georgia,serif;font-size:1.35rem}.weekly[open]>summary{margin-bottom:7px}.weekly .profileGrid{margin-bottom:0}.weekly .profileGrid p{margin-top:3px;font-weight:400}.weightChart svg{display:block;width:100%;height:auto;margin:9px 0}.weightChart svg text{fill:var(--muted);font:10px system-ui,sans-serif}.weightChart svg .trendValue{fill:var(--pink);font-weight:750}.weightChart svg .trendGuide{stroke:#3a3a3a}.weightChart svg .trendLine{stroke:#bebebe;stroke-width:1.5;fill:none}.weightChart svg .trendPoint{fill:#d6d6d6}.trendLegend{margin:0;padding:0 0 0 17px}.trendLegend li+li{margin-top:2px}
+.waterGauge{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.waterRing{width:31px;height:31px;background:conic-gradient(#c6c6c6 var(--progress,0%),#2d2d2d 0);border-radius:50%;position:relative}.waterRing::after{content:'';position:absolute;inset:5px;background:var(--panel);border-radius:50%}
 </style>
 </head>
 <body>
@@ -50,7 +54,7 @@ button,input,textarea,.datewrap,.todayBtn,.gearBtn,.datebar button{background:#1
 <main>
 <section id="daily" aria-label="Diário">
 <div class="dailyGrid">
-<section class="card"><div class="head"><div><h2>Água</h2><p class="muted" id="waterSubtitle"></p></div><span class="pill" id="waterOut" aria-live="polite"></span></div><div class="progress" id="waterProgress" aria-hidden="true"><i></i></div><div class="buttons"><button type="button" class="accent" data-water="250">+ 250 mL</button><button type="button" data-water="500">+ 500 mL</button><button type="button" id="editWater" aria-label="Ajustar total de água">Ajustar</button></div>
+<section class="card"><div class="head"><div><h2>Água</h2><p class="muted" id="waterSubtitle"></p></div><div class="waterGauge"><span class="pill" id="waterOut" aria-live="polite"></span><span id="waterRing" class="waterRing" aria-hidden="true" hidden></span></div></div><div class="progress" id="waterProgress" aria-hidden="true"><i></i></div><div class="buttons"><button type="button" class="accent" data-water="250">+ 250 mL</button><button type="button" data-water="500">+ 500 mL</button><button type="button" id="editWater" aria-label="Ajustar total de água">Ajustar</button></div>
 <form class="formActions" id="waterForm" hidden><label class="field">Total do dia (mL)<input type="number" name="water" min="0" max="99999" step="1" required inputmode="numeric"></label><div class="row formActions"><button type="submit" class="accent">Salvar</button><button type="button" id="cancelWater">Cancelar</button></div></form></section>
 <section class="card"><div class="head"><div><h2>Treino</h2><p class="muted" id="workoutOut"></p></div><span class="pill" id="workoutBadge"></span></div><div class="row"><button type="button" class="accent" id="workoutToggle" aria-pressed="false"></button><button type="button" data-tab="settings">Editar treino</button></div></section>
 </div>
@@ -58,17 +62,23 @@ button,input,textarea,.datewrap,.todayBtn,.gearBtn,.datebar button{background:#1
 <div class="secondary">
 <section class="card"><h2>Extras</h2><p class="muted">Algo fora do plano? Anote aqui.</p><form id="extrasForm" class="formActions"><label class="field">Extras do dia<textarea name="entry" maxlength="1500" placeholder="Ex.: lanche fora de casa"></textarea></label><button type="submit" class="formActions">Salvar extras</button></form></section>
 <section class="card"><h2>Notas</h2><p class="muted">Como foi o seu dia?</p><form id="notesForm" class="formActions"><label class="field">Notas do dia<textarea name="entry" maxlength="3000" placeholder="Escreva aqui"></textarea></label><button type="submit" class="formActions">Salvar notas</button></form></section>
-</div></section>
+</div>
+<details id="weekly" class="card weekly"><summary>Resumo da semana</summary><p class="muted" id="summaryDates"></p><dl class="profileGrid">
+<div><dt>Água por dia</dt><dd><span id="summaryWater"></span><p class="muted" id="summaryWaterCount"></p></dd></div>
+<div><dt>Calorias por dia</dt><dd><span id="summaryKcal"></span><p class="muted" id="summaryKcalCount"></p></dd></div>
+<div class="full"><dt>Sequência da meta de água</dt><dd><span id="waterStreak"></span><p class="muted" id="waterStreakBasis"></p></dd></div>
+</dl></details></section>
 <section id="weight" aria-labelledby="weightTitle" hidden>
 <h2 class="tabheading" id="weightTitle">Acompanhamento</h2>
 <section class="card"><div class="head"><div><h2>Peso do dia</h2><p class="muted" id="weightDate"></p></div><span class="pill" id="weightOut"></span></div><form id="weightForm"><label class="field">Peso (kg)<input name="weight" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="Ex.: 75,5" required></label><p id="weightError" class="error" role="alert" hidden></p><div class="row formActions"><button class="accent" type="submit">Salvar peso</button><button id="removeWeight" class="danger" type="button" hidden>Remover</button></div></form></section>
 <section class="card"><div class="head"><div><h2>Minha altura</h2><p class="muted">Um dado opcional do seu perfil.</p></div><span class="pill" id="heightOut"></span></div><form id="heightForm"><label class="field">Altura (cm)<input name="height" type="number" min="50" max="280" step="1" inputmode="numeric" placeholder="Ex.: 165"></label><button class="formActions" type="submit">Salvar altura</button></form></section>
 <section class="card"><div class="head"><div><h2>Média da semana</h2><p class="muted" id="weekRange"></p></div><span class="pill" id="weekAvg"></span></div><p class="muted" id="weekCount"></p></section>
+<section class="card weightChart" aria-labelledby="trendTitle"><div class="head"><div><h2 id="trendTitle">Evolução do peso</h2><p class="muted">Médias semanais dos registros, até a semana selecionada.</p></div></div><div id="trendPlot"></div><ul id="trendLegend" class="muted trendLegend" aria-label="Dados do gráfico"></ul></section>
 <section class="card"><div class="head"><div><h2>Histórico</h2><p class="muted">Toque numa data para editar o registro.</p></div></div><div id="weightHistory"></div></section>
 </section>
 <section id="settings" aria-labelledby="settingsTitle" hidden>
 <h2 class="tabheading" id="settingsTitle">Meu plano</h2>
-<form id="settingsForm">
+<p class="muted kcalReview" id="kcalReview" hidden></p><form id="settingsForm">
 <section class="card"><div class="head"><div><h2>Metas e treino</h2><p class="muted">Preencha só o que quiser acompanhar. Salva para a data escolhida.</p></div></div><div class="fields">
 <label class="field">Calorias (kcal)<input name="kcal" type="number" min="1" max="99999" inputmode="numeric"></label><label class="field">Água (mL)<input name="waterGoal" type="number" min="1" max="99999" inputmode="numeric"></label>
 <label class="field">Proteína mínima (g)<input name="proteinMin" type="number" min="1" max="9999" inputmode="numeric"></label><label class="field">Proteína máxima (g), se houver<input name="proteinMax" type="number" min="1" max="9999" inputmode="numeric"></label>
@@ -78,6 +88,44 @@ button,input,textarea,.datewrap,.todayBtn,.gearBtn,.datebar button{background:#1
 <section class="card"><label class="checkline"><input type="checkbox" name="useTemplate">Usar este plano como padrão para dias ainda não registrados.</label><p class="muted">Dias que já têm registros ou metas salvas não mudam.</p><p id="settingsError" class="error" role="alert" hidden></p><div class="row formActions"><button class="accent" type="submit">Salvar plano</button><button type="button" data-tab="daily">Cancelar</button></div></section>
 </form>
 </section>
+<section id="profile" aria-labelledby="profileTitle" hidden>
+<h2 class="tabheading" id="profileTitle">Cadastro</h2>
+<section class="card">
+<div class="head"><div><h2>Seus dados</h2><p class="muted">Sem conta. O cadastro fica só neste navegador.</p></div></div>
+<form id="profileForm"><div class="fields">
+<label class="field">Peso atual (kg)<input name="mass" type="text" inputmode="decimal" maxlength="7" placeholder="Ex.: 67,5" required></label>
+<label class="field">Altura (cm)<input name="stature" type="number" min="100" max="250" step="1" inputmode="numeric" placeholder="Ex.: 168" required></label>
+<label class="field">Idade (anos)<input name="age" type="number" min="20" max="78" step="1" inputmode="numeric" required></label>
+<label class="field">Sexo usado nas fórmulas<select class="profileField" name="sex" required><option value="">Selecione</option><option value="f">Feminino</option><option value="m">Masculino</option></select></label>
+<label class="field full">Nível de atividade habitual<select class="profileField" name="activity" required><option value="">Selecione</option><option value="1.4">Sedentário</option><option value="1.6">Moderadamente ativo</option><option value="1.8">Ativo</option><option value="2">Muito ativo</option></select></label>
+</div><p class="muted profileStatus">Considere seu dia todo, incluindo deslocamento, trabalho e treino.</p><p id="profileError" class="error" role="alert" hidden></p><div class="row formActions"><button class="accent" type="submit">Calcular e salvar</button><button type="button" class="danger" id="clearProfile" hidden>Limpar cadastro</button></div></form>
+</section>
+<section id="profileResults" class="card" hidden aria-labelledby="profileResultsTitle">
+<div class="head"><div><h2 id="profileResultsTitle">Suas estimativas</h2><p class="muted">Valores aproximados, não metas nem diagnóstico.</p></div></div>
+<dl class="profileGrid">
+<div><dt>Gasto em repouso (TMB)</dt><dd id="reeOut"></dd></div>
+<div><dt>Gasto diário de manutenção</dt><dd id="maintenanceOut"></dd></div>
+<div><dt>IMC</dt><dd id="bmiOut"></dd></div>
+<div><dt>Gordura corporal estimada</dt><dd id="fatOut"></dd></div>
+<div><dt>Faixa de peso pelo IMC¹</dt><dd id="rangeOut"></dd></div>
+<div><dt>Água total de referência²</dt><dd id="intakeOut"></dd></div>
+</dl>
+<p class="muted">¹ Faixa estatística, não um peso ideal. ² Inclui a água dos alimentos e de todas as bebidas. Não é uma meta só de água bebida.</p>
+<p class="muted profileStatus">O gasto de manutenção combina a TMB com a atividade escolhida. Não indica calorias para perder ou ganhar peso.</p>
+<button type="button" id="reviewMaintenance" class="formActions">Revisar estimativa em Meu plano</button>
+</section>
+<section class="card">
+<div class="head"><div><h2>Divisão de macros</h2><p class="muted">Use as calorias e porcentagens que você escolheu. A calculadora só converte em gramas.</p></div></div>
+<form id="macroForm"><div class="fields macroFields">
+<label class="field full">Total de calorias (kcal)<input name="energy" type="number" min="1" max="99999" step="1" inputmode="numeric" required></label>
+<label class="field">Proteína (%)<input name="protein" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+<label class="field">Carboidrato (%)<input name="carb" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+<label class="field">Gordura (%)<input name="fat" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+</div><p id="macroError" class="error" role="alert" hidden></p><button type="submit" class="formActions">Converter em gramas</button></form>
+<p id="macroResult" class="muted profileStatus" role="status" hidden></p>
+</section>
+<section class="card"><p class="muted">Calculadora para adultos de 20 a 78 anos. Não use para gestação ou amamentação. Se você tem uma condição de saúde ou orientação profissional, siga suas metas individuais.</p><details class="profileHelp"><summary>Como calculamos</summary><p class="muted"><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer">Mifflin–St Jeor</a> para gasto em repouso. Fatores de atividade e água total: <a href="https://www.efsa.europa.eu/sites/default/files/2017_09_DRVs_summary_report.pdf" target="_blank" rel="noopener noreferrer">EFSA</a>, para condições usuais.</p><p class="muted"><a href="https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html" target="_blank" rel="noopener noreferrer">IMC de adultos (CDC)</a> é uma medida de triagem; não separa músculo de gordura. O percentual de gordura é uma aproximação pelo método de <a href="https://pubmed.ncbi.nlm.nih.gov/2043597/" target="_blank" rel="noopener noreferrer">Deurenberg</a> e não substitui uma medição. A conversão de macros usa <a href="https://www.ncbi.nlm.nih.gov/books/NBK218769/" target="_blank" rel="noopener noreferrer">4 kcal/g para proteína e carboidrato e 9 kcal/g para gordura</a>.</p></details></section>
+</section>
 <p class="muted footer">Seus registros ficam neste navegador. Eles não sincronizam e podem sumir se você limpar os dados do site ou trocar de navegador ou aparelho.</p>
 </main>
 </div>
@@ -86,6 +134,7 @@ button,input,textarea,.datewrap,.todayBtn,.gearBtn,.datebar button{background:#1
 <button type="button" data-tab="daily" aria-current="page"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></svg>Diário</button>
 <button type="button" data-tab="weight"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v15h16M7 15l4-4 3 3 5-6m-4 0h4v4"/></svg>Peso</button>
 <button type="button" data-tab="settings"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#303a20"/><circle cx="15" cy="12" r="2" fill="#303a20"/><circle cx="11" cy="18" r="2" fill="#303a20"/></svg>Meu plano</button>
+<button type="button" data-tab="profile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20v-1.7a4.3 4.3 0 0 1 4.3-4.3h5.4a4.3 4.3 0 0 1 4.3 4.3V20"/></svg>Cadastro</button>
 </div></nav>
 <script>
 'use strict';
@@ -93,7 +142,7 @@ const $ = id => document.getElementById(id), KEY = 'fitleidi-painel-dieta-v1';
 const clone = x => JSON.parse(JSON.stringify(x));
 const mealNames = ['Café da manhã','Lanche da manhã','Almoço','Lanche da tarde','Jantar'];
 const basePlan = () => ({kcal:null,waterGoal:null,proteinMin:null,proteinMax:null,workoutTime:'',workoutName:'',meals:mealNames.map(name=>({name,items:'',swaps:''}))});
-const initial = () => ({template:basePlan(),days:{},height:null});
+const initial = () => ({template:basePlan(),days:{},height:null,profile:null});
 let data = initial(), unreadable = false;
 try { const raw=localStorage.getItem(KEY); if(raw){const saved=JSON.parse(raw); if(!saved || !Array.isArray(saved.template?.meals) || !saved.days || typeof saved.days!=='object') throw Error(); data=saved;} } catch { unreadable=true; storageWarning('Não foi possível abrir os registros salvos. Recarregue a página antes de editar.'); }
 function storageWarning(message){ $('storageWarning').textContent=message; $('storageWarning').hidden=!message; }
@@ -117,8 +166,8 @@ function change(fn,message,scope='all',field=null){
   const old=data, current=clone(day()), next={...data,days:{...data.days,[date]:current}};
   fn(current,next);if(!save(next))return false;
   undoState={snapshot:old,reverse:false,date,field};
-  if(scope==='water')renderWater(current);
-  else if(scope==='calorie')renderCalories(current);
+  if(scope==='water'){renderWater(current);if($('weekly').open)renderSummary();}
+  else if(scope==='calorie'){renderCalories(current);if($('weekly').open)renderSummary();}
   else if(scope==='workout')renderWorkout(current);
   else if(scope==='meal')renderMealMarks(current);
   else if(scope==='weight')renderWeight(current,false);
@@ -126,9 +175,9 @@ function change(fn,message,scope='all',field=null){
   showNotice(message,true);return true;
 }
 function showNotice(msg,action){clearTimeout(timer);$('noticeText').textContent=msg;$('notice').hidden=false;$('undo').hidden=!action;$('undo').textContent=undoState?.reverse?'Refazer':'Desfazer';timer=setTimeout(()=>{$('notice').hidden=true;},9500);}
-$('undo').addEventListener('click',()=>{if(!undoState)return;const back=undoState,current=data;if(save(back.snapshot)){undoState={...back,snapshot:current,reverse:!back.reverse};const switched=date!==back.date;date=back.date;render(switched||tab==='settings'||(back.height&&tab==='weight'));if(tab==='daily'&&back.field)$(`${back.field}Form`).elements.entry.value=day()[back.field];showNotice(back.reverse?'Alteração refeita.':'Alteração desfeita.',true);}});
+$('undo').addEventListener('click',()=>{if(!undoState)return;const back=undoState,current=data;if(save(back.snapshot)){undoState={...back,snapshot:current,reverse:!back.reverse};const switched=date!==back.date;date=back.date;render(switched||tab==='settings'||(back.height&&tab==='weight')||tab==='profile');if(tab==='daily'&&back.field)$(`${back.field}Form`).elements.entry.value=day()[back.field];showNotice(back.reverse?'Alteração refeita.':'Alteração desfeita.',true);}});
 function selectDate(k){if(!validDate(k))return;date=k;openMeals.clear();$('waterForm').hidden=true;showCalorieForm(false);render(true);}
-function selectTab(name){if(!['daily','weight','settings'].includes(name))return;if(tab===name)return;tab=name;$('waterForm').hidden=true;showCalorieForm(false);render(true);window.scrollTo(0,0);}
+function selectTab(name){if(!['daily','weight','settings','profile'].includes(name))return;if(tab===name)return;tab=name;$('waterForm').hidden=true;showCalorieForm(false);render(true);window.scrollTo(0,0);}
 const protein = p => p.proteinMin && p.proteinMax && p.proteinMax!==p.proteinMin ? `${fmt(p.proteinMin)}–${fmt(p.proteinMax)} g` : p.proteinMin ? `${fmt(p.proteinMin)} g` : 'Não definida';
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function btn(label,cls){const b=node('button',label,cls);b.type='button';return b;}
@@ -137,9 +186,9 @@ function render(reset){const d=day(),p=d.plan;
   $('prev').disabled=!validDate(add(date,-1));$('next').disabled=!validDate(add(date,1));
   $('kcalOut').textContent=p.kcal?`${fmt(p.kcal)} kcal`:'Não definida';$('proteinOut').textContent=protein(p);$('waterGoalOut').textContent=p.waterGoal?`${fmt(p.waterGoal/1000,3)} L`:'Não definida';
   $('goalNote').textContent=p.kcal||p.proteinMin||p.waterGoal?'Metas do dia':'Defina suas próprias metas.';
-  for(const name of ['daily','weight','settings'])$(name).hidden=tab!==name;
+  for(const name of ['daily','weight','settings','profile'])$(name).hidden=tab!==name;
   for(const b of document.querySelectorAll('.tabs [data-tab]')){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
-  if(tab==='daily'){renderCalories(d);renderDaily(d,reset);}if(tab==='weight')renderWeight(d,reset);if(tab==='settings'&&reset)renderSettings(p);
+  if(tab==='daily'){renderCalories(d);renderDaily(d,reset);if($('weekly').open)renderSummary();}if(tab==='weight')renderWeight(d,reset);if(tab==='settings'&&reset)renderSettings(p);if(tab==='profile')renderProfile(reset);
 }
 function renderCalories(d){
   const val=d.kcalLogged??null,goal=d.plan.kcal, percent=goal&&val!==null ? Math.round(val/goal*100) : null;
@@ -164,7 +213,7 @@ $('calorieForm').onsubmit=e=>{
 function renderWater(d){const p=d.plan;
   const percent=p.waterGoal?Math.round(d.water/p.waterGoal*100):null;
   $('waterSubtitle').textContent=p.waterGoal?`Meta: ${fmt(p.waterGoal/1000,3)} L • ${fmt(percent)}%`:'Registre quanto você bebeu.';
-  $('waterOut').textContent=`${fmt(d.water/1000,3)} L`;
+  $('waterOut').textContent=`${fmt(d.water/1000,3)} L`;$('waterRing').hidden=percent===null;$('waterRing').style.setProperty('--progress',`${Math.min(100,percent??0)}%`);
   $('waterProgress').hidden=percent===null;$('waterProgress').firstElementChild.style.width=`${Math.min(100,percent||0)}%`;
 }
 function renderWorkout(d){const p=d.plan;
@@ -184,14 +233,46 @@ function renderDaily(d,reset){const p=d.plan;
   if(focus)document.querySelector(`[data-meal-focus="${focus}"]`)?.focus({preventScroll:true});
   for(const n of ['extras','notes']){const f=$(`${n}Form`).elements.entry;if(reset)f.value=d[n];}
 }
+const monday = key=>add(key,-((at(key).getDay()+6)%7));
+const mean = values=>values.length?values.reduce((sum,x)=>sum+x,0)/values.length:null;
+const countDay = n=>n===1?'1 dia com registro':`${n} dias com registro`;
+const weekKeys = first=>Array.from({length:7},(_,i)=>add(first,i));
+function renderSummary(){
+  const start=monday(date), end=add(start,6), records=weekKeys(start).map(k=>data.days[k]).filter(Boolean);
+  const waters=records.filter(d=>d.waterLogged===true||d.water>0).map(d=>d.water);
+  const calories=records.filter(d=>Number.isFinite(d.kcalLogged)).map(d=>d.kcalLogged);
+  $('summaryDates').textContent=`${shortFmt.format(at(start))} a ${shortFmt.format(at(end))} • médias só dos dias com registro.`;
+  $('summaryWater').textContent=waters.length?`${fmt(mean(waters)/1000,2)} L`:'Sem registro';$('summaryWaterCount').textContent=countDay(waters.length);
+  $('summaryKcal').textContent=calories.length?`${fmt(mean(calories))} kcal`:'Sem registro';$('summaryKcalCount').textContent=countDay(calories.length);
+  const today=civil(new Date());let k=date;
+  const met=key=>{const d=data.days[key];return !!(d&&d.plan.waterGoal&&d.water>=d.plan.waterGoal);};
+  if(k===today&&!met(k))k=add(k,-1);
+  const through=k;let result=0;while(validDate(k)&&met(k)){result++;k=add(k,-1);}
+  $('waterStreak').textContent=result===1?'1 dia seguido':`${result} dias seguidos`;
+  $('waterStreakBasis').textContent=`Até ${fullFmt.format(at(through))}. Conta a meta de água que foi salva em cada dia.`;
+}
+$('weekly').addEventListener('toggle',()=>{if($('weekly').open)renderSummary();});
+function svgNode(tag,attrs,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,val] of Object.entries(attrs))e.setAttribute(key,String(val));if(text!==undefined)e.textContent=text;return e;}
+function renderWeightTrend(low){
+  const starts=Array.from({length:6},(_,i)=>add(low,(i-5)*7));
+  const weeks=starts.map((key,i)=>({key,i,value:mean(weekKeys(key).map(k=>data.days[k]?.weight).filter(Number.isFinite))}));
+  const points=weeks.filter(w=>w.value!==null),container=$('trendPlot'),legend=$('trendLegend');
+  if(!points.length){container.replaceChildren(node('p','Sem pesagens nas últimas seis semanas.','blank'));legend.replaceChildren();return;}
+  const ys=points.map(w=>w.value), bottom=Math.min(...ys)-0.4, top=Math.max(...ys)+0.4;
+  const svg=svgNode('svg',{viewBox:'0 0 320 116','aria-hidden':'true'}), x=i=>25+i*54,y=v=>86-(v-bottom)/(top-bottom)*64;
+  for(const offset of [22,54,86])svg.append(svgNode('line',{class:'trendGuide',x1:18,x2:302,y1:offset,y2:offset}));
+  for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(b.i===a.i+1)svg.append(svgNode('path',{class:'trendLine',d:`M${x(a.i)} ${y(a.value)}L${x(b.i)} ${y(b.value)}`}));}
+  for(const w of points){const v=y(w.value),px=x(w.i);svg.append(svgNode('circle',{class:'trendPoint',cx:px,cy:v,r:3}),svgNode('text',{class:'trendValue',x:px,y:v-8,'text-anchor':'middle'},fmt(w.value,1)),svgNode('text',{x:px,y:107,'text-anchor':'middle'},shortFmt.format(at(w.key))));}
+  container.replaceChildren(svg);legend.replaceChildren(...points.map(w=>node('li',`Semana de ${shortFmt.format(at(w.key))}: ${fmt(w.value,2)} kg`)));
+}
 function renderWeight(d,reset){
   $('heightOut').textContent=data.height?`${fmt(data.height)} cm`:'Não definida';if(reset)$('heightForm').elements.height.value=data.height??'';
   $('weightDate').textContent=fullFmt.format(at(date));$('weightOut').textContent=d.weight==null?'Sem registro':`${fmt(d.weight,2)} kg`;$('weightForm').elements.weight.value=d.weight==null?'':fmt(d.weight,2);$('removeWeight').hidden=d.weight==null;if(reset)$('weightError').hidden=true;
-  const low=add(date,-((at(date).getDay()+6)%7)),high=add(low,6);$('weekRange').textContent=`${shortFmt.format(at(low))} a ${shortFmt.format(at(high))} • seg. a dom.`;
+  const low=monday(date),high=add(low,6);$('weekRange').textContent=`${shortFmt.format(at(low))} a ${shortFmt.format(at(high))} • seg. a dom.`;
   const history=Object.entries(data.days).filter(([,x])=>typeof x.weight==='number').sort(([a],[b])=>b.localeCompare(a));const week=history.filter(([k])=>k>=low&&k<=high);$('weekAvg').textContent=week.length?`${fmt(week.reduce((s,[,x])=>s+x.weight,0)/week.length,2)} kg`:'Sem média';$('weekCount').textContent=week.length===1?'1 pesagem nesta semana.':`${week.length} pesagens nesta semana.`;
-  const rows=history.map(([k,x])=>{const row=node('div',undefined,'entry');const open=btn(fullFmt.format(at(k)));open.addEventListener('click',()=>{selectDate(k);$('weightForm').elements.weight.focus();});row.append(open,node('b',`${fmt(x.weight,2)} kg`));return row;});$('weightHistory').replaceChildren(...(rows.length?rows:[node('p','Nenhum peso registrado ainda.','blank')]));
+  const rows=history.map(([k,x])=>{const row=node('div',undefined,'entry');const open=btn(fullFmt.format(at(k)));open.addEventListener('click',()=>{selectDate(k);$('weightForm').elements.weight.focus();});row.append(open,node('b',`${fmt(x.weight,2)} kg`));return row;});$('weightHistory').replaceChildren(...(rows.length?rows:[node('p','Nenhum peso registrado ainda.','blank')]));renderWeightTrend(low);
 }
-function renderSettings(p){const f=$('settingsForm');for(const n of ['kcal','proteinMin','proteinMax','waterGoal','workoutTime','workoutName'])f.elements[n].value=p[n]??'';f.elements.useTemplate.checked=false;$('settingsError').hidden=true;
+function renderSettings(p){const f=$('settingsForm');for(const n of ['kcal','proteinMin','proteinMax','waterGoal','workoutTime','workoutName'])f.elements[n].value=p[n]??'';f.elements.useTemplate.checked=false;$('settingsError').hidden=true;$('kcalReview').hidden=true;
   mealEditorCount=p.meals.length;$('mealEditors').replaceChildren(...p.meals.map(makeMealEditor));renderMealEditorLimit();
 }
 function makeMealEditor(m,i){
@@ -207,10 +288,10 @@ $('addMeal').onclick=()=>{
 };
 $('prev').onclick=()=>selectDate(add(date,-1));$('next').onclick=()=>selectDate(add(date,1));$('goToday').onclick=()=>selectDate(civil(new Date()));$('datePicker').onchange=e=>{if(validDate(e.target.value))selectDate(e.target.value);else e.target.value=date;};
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>selectTab(b.dataset.tab);
-for(const b of document.querySelectorAll('[data-water]'))b.onclick=()=>{const amount=Number(b.dataset.water);if(day().water+amount>99999){showNotice('Confira o total de água.',false);return;}change(d=>d.water+=amount,`${amount} mL adicionados.`,'water');};
+for(const b of document.querySelectorAll('[data-water]'))b.onclick=()=>{const amount=Number(b.dataset.water);if(day().water+amount>99999){showNotice('Confira o total de água.',false);return;}change(d=>{d.water+=amount;d.waterLogged=true;},`${amount} mL adicionados.`,'water');};
 $('editWater').onclick=()=>{const f=$('waterForm');f.hidden=!f.hidden;if(!f.hidden){f.elements.water.value=day().water;f.elements.water.focus();}};
 $('cancelWater').onclick=()=>{$('waterForm').hidden=true;$('editWater').focus();};
-$('waterForm').onsubmit=e=>{e.preventDefault();const v=e.currentTarget.elements.water.valueAsNumber;if(!Number.isInteger(v)||v<0||v>99999)return;if(change(d=>d.water=v,'Total de água atualizado.','water')){$('waterForm').hidden=true;$('editWater').focus();}};
+$('waterForm').onsubmit=e=>{e.preventDefault();const v=e.currentTarget.elements.water.valueAsNumber;if(!Number.isInteger(v)||v<0||v>99999)return;if(change(d=>{d.water=v;d.waterLogged=true;},'Total de água atualizado.','water')){$('waterForm').hidden=true;$('editWater').focus();}};
 $('workoutToggle').onclick=()=>change(d=>d.workout=!d.workout,day().workout?'Treino desmarcado.':'Treino marcado.','workout');
 for(const [n,msg] of [['extras','Extras salvos.'],['notes','Notas salvas.']])$(`${n}Form`).onsubmit=e=>{e.preventDefault();const input=e.currentTarget.elements.entry,text=input.value.trim();if(change(d=>d[n]=text,msg,'note',n))input.value=text;};
 $('weightForm').onsubmit=e=>{e.preventDefault();const raw=e.currentTarget.elements.weight.value.trim(), value=Number(raw.replace(',','.'));const err=$('weightError');if(!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(raw)||value<=0||value>999){err.hidden=false;err.textContent='Digite o peso em kg, com até duas casas decimais.';return;}err.hidden=true;change(d=>d.weight=value,'Peso salvo.','weight');};
@@ -220,6 +301,44 @@ $('settingsForm').onsubmit=e=>{e.preventDefault();const f=e.currentTarget.elemen
   if(p.proteinMax&&(!p.proteinMin||p.proteinMax<p.proteinMin)){$('settingsError').hidden=false;$('settingsError').textContent='Preencha a proteína mínima. A máxima não pode ser menor que a mínima.';return;}
   p.workoutTime=f.workoutTime.value;p.workoutName=f.workoutName.value.trim();p.meals=Array.from({length:mealEditorCount},(_,i)=>({name:f[`name${i}`].value.trim()||mealNames[i]||`Refeição ${i+1}`,items:f[`items${i}`].value.trim(),swaps:f[`swaps${i}`].value.trim(),enabled:f[`enabled${i}`].checked}));
   if(change((d,next)=>{d.plan=p;if(f.useTemplate.checked)next.template=clone(p);},'Plano salvo.'))selectTab('daily');
+};
+function profileCalc(p){
+  const meters=p.stature/100, bmi=p.mass/(meters*meters), male=p.sex==='m';
+  const ree=10*p.mass+6.25*p.stature-5*p.age+(male?5:-161), fat=1.2*bmi+0.23*p.age-(male?10.8:0)-5.4;
+  return {bmi,ree,maintenance:Math.round(ree*p.activity),fat:bmi>=13.9&&bmi<=40.9&&fat>0&&fat<100?fat:null,min:18.5*meters*meters,max:25*meters*meters,water:male?2.5:2};
+}
+function renderProfile(reset){
+  const record=data.profile, f=$('profileForm').elements;
+  if(reset){for(const n of ['mass','stature','age','sex','activity'])f[n].value=record?.[n]??(n==='mass'&&day().weight!=null?fmt(day().weight,2):n==='stature'?data.height??'':'');$('profileError').hidden=true;}
+  $('clearProfile').hidden=!record;$('profileResults').hidden=!record;
+  if(!record)return;
+  const q=profileCalc(record);$('reeOut').textContent=`${fmt(q.ree)} kcal/dia`;$('maintenanceOut').textContent=`${fmt(q.maintenance)} kcal/dia`;$('bmiOut').textContent=`${fmt(q.bmi,1)} kg/m²`;
+  $('fatOut').textContent=q.fat===null?'Fora da faixa da fórmula':`${fmt(q.fat,1)}%`;
+  $('rangeOut').textContent=`${fmt(q.min,1)} a < ${fmt(q.max,1)} kg`;$('intakeOut').textContent=`${fmt(q.water,1)} L/dia`;
+}
+function updateProfile(record,message){
+  const prev=data,next={...data,profile:record};if(!save(next))return false;
+  undoState={snapshot:prev,reverse:false,date};renderProfile(true);showNotice(message,true);return true;
+}
+$('profileForm').onsubmit=e=>{
+  e.preventDefault();const f=e.currentTarget.elements, raw=f.mass.value.trim(), mass=Number(raw.replace(',','.'));
+  if(!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(raw)||mass<25||mass>400){$('profileError').hidden=false;$('profileError').textContent='Digite um peso de 25 a 400 kg.';return;}
+  const record={mass,stature:f.stature.valueAsNumber,age:f.age.valueAsNumber,sex:f.sex.value,activity:Number(f.activity.value)};
+  if(![1.4,1.6,1.8,2].includes(record.activity)||!['f','m'].includes(record.sex)||!Number.isInteger(record.stature)||record.stature<100||record.stature>250||!Number.isInteger(record.age)||record.age<20||record.age>78)return;
+  if(profileCalc(record).ree<=0){$('profileError').hidden=false;$('profileError').textContent='Confira as medidas. Não conseguimos estimar com esses valores.';return;}
+  if(updateProfile(record,'Cadastro salvo.'))$('profileResults').scrollIntoView({block:'start'});
+};
+$('clearProfile').onclick=()=>{if(updateProfile(null,'Cadastro removido.'))$('profileForm').elements.mass.focus();};
+$('reviewMaintenance').onclick=()=>{
+  if(!data.profile)return;const amount=profileCalc(data.profile).maintenance;
+  selectTab('settings');$('settingsForm').elements.kcal.value=amount;
+  $('kcalReview').hidden=false;$('kcalReview').textContent=`Estimativa de manutenção: ${fmt(amount)} kcal/dia. A meta de ${fullFmt.format(at(date))} só muda se você tocar em Salvar plano.`;
+};
+$('macroForm').onsubmit=e=>{
+  e.preventDefault();const f=e.currentTarget.elements,p=f.protein.valueAsNumber,c=f.carb.valueAsNumber,g=f.fat.valueAsNumber,k=f.energy.valueAsNumber;
+  if(p+c+g!==100){$('macroError').hidden=false;$('macroError').textContent='As três porcentagens precisam somar 100%.';$('macroResult').hidden=true;return;}
+  $('macroError').hidden=true;$('macroResult').hidden=false;
+  $('macroResult').textContent=`Por dia: ${fmt(k*p/400,1)} g de proteína · ${fmt(k*c/400,1)} g de carboidrato · ${fmt(k*g/900,1)} g de gordura.`;
 };
 render(true);
 </script>
