@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Prato",
-  "short_name": "Prato",
+  "name": "Diet day",
+  "short_name": "Diet day",
   "description": "Diário de alimentação e treino",
   "lang": "pt-BR",
   "start_url": "./",

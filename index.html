@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Prato</title>
+<title>Diet day</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
-<meta name="apple-mobile-web-app-title" content="Prato">
+<meta name="apple-mobile-web-app-title" content="Diet day">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%234a9138%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%2211.1%204%22%20transform%3D%22rotate%28-83%2016%2016%29%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%224.6%22%20fill%3D%22%234a9138%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{color-scheme:light dark;--bg:#f4f6fa;--surface:#fff;--fill:#ebeef4;--line:#e0e5ec;--ink:#131a24;--soft:#566171;--accent:#0b63ce;--onAccent:#fff;--accentTint:#e3eefb;--water:#0f7461;--waterTint:#dcf2ec;--move:#b3480d;--moveTint:#fcebdf;--bad:#b3261e;--bar:#ffffffd9;font:400 17px/1.45 -apple-system,BlinkMacSystemFont,system-ui,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
@@ -220,12 +220,16 @@ dialog [data-reassess],dialog .wideBtn{width:100%;background:var(--accentTint);c
 .steps .ico{width:22px;height:22px;vertical-align:-5px;color:var(--accent)}
 .steps button{margin-top:8px;background:var(--accentTint);color:var(--accent)}
 dialog>button.wide{width:100%}
+.dietMeal{margin:0;padding:18px 0;border-top:1px solid var(--line)}
+.dietMeal .field+.field,.dietMeal details{margin-top:12px}
+.dietMeal textarea{min-height:96px}
+#dietText{min-height:220px}
 </style>
 <script>try{const t=localStorage.getItem('prato-tema');if(['ceu','pessego','grafite'].includes(t))document.documentElement.dataset.theme=t;}catch{}</script>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="11.1 4" transform="rotate(-83 16 16)"/><circle cx="16" cy="16" r="4.6" fill="currentColor"/></svg>Prato</div><div class="topActions"><button class="todayBtn" id="goToday" type="button">Voltar para hoje</button><button class="iconBtn" id="configBtn" type="button" aria-label="Configurações" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3h4l.6 2.5 1.7 1 2.5-.8 2 3.400L19 11v2l1.800 1.900-2 3.400-2.500-.8-1.700 1L14 21h-4l-.6-2.500-1.700-1-2.500.8-2-3.400L5 13v-2L3.200 9.100l2-3.400 2.500.8 1.700-1z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
+<header class="top"><div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="11.1 4" transform="rotate(-83 16 16)"/><circle cx="16" cy="16" r="4.6" fill="currentColor"/></svg>Diet day</div><div class="topActions"><button class="todayBtn" id="goToday" type="button">Voltar para hoje</button><button class="iconBtn" id="configBtn" type="button" aria-label="Configurações" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3h4l.6 2.5 1.7 1 2.5-.8 2 3.400L19 11v2l1.800 1.900-2 3.400-2.500-.8-1.700 1L14 21h-4l-.6-2.500-1.700-1-2.500.8-2-3.400L5 13v-2L3.200 9.100l2-3.400 2.500.8 1.700-1z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
 <div id="storageWarning" class="error alert" role="alert" hidden></div>
 <section class="dayHead" id="hero" aria-label="Data do registro">
 <div class="datebar"><label class="datewrap"><h1 id="dateText"></h1><span class="muted" id="dateSub"></span><input id="datePicker" type="date" min="1900-01-01" max="2099-12-31" aria-label="Escolher dia"></label><button class="arrow" type="button" id="prev" aria-label="Dia anterior">‹</button><button class="arrow" type="button" id="next" aria-label="Dia seguinte">›</button></div>
@@ -233,8 +237,8 @@ dialog>button.wide{width:100%}
 </section>
 <main>
 <section id="daily" aria-label="Diário">
-<section class="card invite" id="installCard" aria-labelledby="installCardTitle" hidden><h2 id="installCardTitle">Deixe o Prato na tela inicial</h2><p>Ele abre com um toque, como os outros aplicativos do celular. É rápido e não precisa de loja.</p><div class="row formActions"><button type="button" class="main" data-install>Adicionar</button><button type="button" class="textBtn" id="installDone">Já adicionei</button><button type="button" class="textBtn" id="installLater">Agora não</button></div></section>
-<section class="card invite" id="bringCard" aria-labelledby="bringCardTitle" hidden><h2 id="bringCardTitle">Você já usava o Prato no navegador?</h2><p>Traga seus registros para cá e continue de onde parou.</p><div class="row formActions"><button type="button" class="main" data-bring>Trazer registros</button><button type="button" class="textBtn" id="bringSkip">Começar do zero</button></div></section>
+<section class="card invite" id="installCard" aria-labelledby="installCardTitle" hidden><h2 id="installCardTitle">Deixe o Diet day na tela inicial</h2><p>Ele abre com um toque, como os outros aplicativos do celular. É rápido e não precisa de loja.</p><div class="row formActions"><button type="button" class="main" data-install>Adicionar</button><button type="button" class="textBtn" id="installDone">Já adicionei</button><button type="button" class="textBtn" id="installLater">Agora não</button></div></section>
+<section class="card invite" id="bringCard" aria-labelledby="bringCardTitle" hidden><h2 id="bringCardTitle">Você já usava o Diet day no navegador?</h2><p>Traga seus registros para cá e continue de onde parou.</p><div class="row formActions"><button type="button" class="main" data-bring>Trazer registros</button><button type="button" class="textBtn" id="bringSkip">Começar do zero</button></div></section>
 <section class="card invite" id="invite" aria-labelledby="inviteTitle" hidden><h2 id="inviteTitle">Faça sua reavaliação</h2><p>O app agora calcula suas metas e sugere um cardápio para você. Conte o que você já come, responda a seis perguntas e confira tudo antes de salvar. Seus registros continuam aqui.</p><div class="row formActions"><button type="button" data-reassess>Fazer reavaliação</button><button type="button" class="textBtn" id="inviteLater">Agora não</button></div></section>
 <div class="col">
 <section class="card" aria-label="Resumo do dia">
@@ -279,7 +283,7 @@ dialog>button.wide{width:100%}
 <label class="field full">Meta de proteína (g)<input name="proteinGoal" type="number" min="1" max="9999" inputmode="numeric" placeholder="Opcional"></label><label class="field">Proteína mínima (g)<input name="proteinMin" type="number" min="1" max="9999" inputmode="numeric"></label><label class="field">Proteína máxima (g), se houver<input name="proteinMax" type="number" min="1" max="9999" inputmode="numeric"></label>
 <label class="field">Horário do treino<input name="workoutTime" type="time"></label><label class="field">Nome do treino<input name="workoutName" type="text" maxlength="75" placeholder="Opcional"></label></div>
 </section>
-<section class="card"><div class="head"><div><h2>Refeições e trocas</h2><p class="muted">Edite os nomes e o que vai em cada refeição.</p></div></div><details class="mealEdit" id="menuImportPanel"><summary>Colar cardápio</summary><p class="muted">Cole seu cardápio com os nomes das refeições. O texto também pode trazer metas. Você pode conferir tudo antes de salvar.</p><label class="field formActions">Texto do cardápio<textarea id="menuImportText" maxlength="5000" placeholder="Café da manhã: ...&#10;Almoço: ...&#10;Observações: ..."></textarea></label><button id="loadMenuText" class="formActions" type="button">Carregar para revisão</button><p id="menuImportStatus" class="muted profileStatus" role="status" hidden></p></details><div id="mealEditors"></div><button id="addMeal" type="button" class="formActions">Adicionar refeição</button><p id="mealLimit" class="muted" hidden>O plano comporta até 12 refeições.</p><label class="field formActions">Observações do cardápio<textarea name="mealNotes" maxlength="2000" placeholder="Dias especiais, ceia ou outras combinações"></textarea></label></section>
+<section class="card"><div class="head"><div><h2>Refeições e trocas</h2><p class="muted">Edite os nomes e o que vai em cada refeição.</p></div></div><button type="button" class="formActions" data-diet>Trazer uma dieta pronta</button><p id="menuImportStatus" class="muted profileStatus" role="status" hidden></p><div id="mealEditors"></div><button id="addMeal" type="button" class="formActions">Adicionar refeição</button><p id="mealLimit" class="muted" hidden>O plano comporta até 12 refeições.</p><label class="field formActions">Observações do cardápio<textarea name="mealNotes" maxlength="4000" placeholder="Dias especiais, ceia ou outras combinações"></textarea></label></section>
 <section class="card"><label class="checkline"><input type="checkbox" name="useTemplate">Usar também nos outros dias</label><p class="muted">Vale para os dias ainda sem registro. Dias já registrados não mudam. Desmarque para mudar só este dia.</p><p id="settingsError" class="error" role="alert" hidden></p><div class="row formActions"><button class="accent" type="submit">Salvar plano</button><button type="button" id="cancelPlan">Descartar alterações</button></div></section>
 </form>
 </section>
@@ -287,6 +291,19 @@ dialog>button.wide{width:100%}
 <h2 class="tabheading" id="profileTitle">Cadastro</h2>
 <div class="kcalReview" data-recalc hidden></div>
 <section id="planIntro" class="card"><h2>Monte seu plano alimentar</h2><p class="muted">Responda a seis perguntas, incluindo o que você já come. O app calcula suas metas e sugere um cardápio, que você confere antes de salvar.</p><button type="button" class="accent formActions" id="startGuide">Começar</button></section>
+<section id="dietIntro" class="card"><h2>Já tem uma dieta?</h2><p class="muted">Traga a que o nutricionista passou, ou a que você já segue. O app organiza por refeição e você confere antes de salvar.</p><button type="button" class="formActions" data-diet>Trazer minha dieta</button></section>
+<form id="dietForm" class="card" novalidate hidden><div class="guideTop"><p class="muted" id="dietStep"></p><button type="button" class="textBtn" id="closeDiet">Fechar</button></div>
+<div id="dietPaste"><h2 tabindex="-1">Cole a sua dieta</h2><p class="muted">Copie o texto do PDF, do WhatsApp ou do e-mail e cole aqui. Ele não sai do seu aparelho.</p><label class="field formActions">Texto da dieta<textarea id="dietText" maxlength="30000" autocomplete="off" placeholder="Café da manhã (7h)&#10;2 fatias de pão integral&#10;1 ovo mexido&#10;&#10;Almoço&#10;4 colheres de arroz&#10;..."></textarea></label>
+<details class="profileHelp"><summary>Está em PDF, foto ou papel?</summary><p class="muted"><b>PDF:</b> abra o arquivo, toque e segure sobre o texto, escolha Selecionar tudo e depois Copiar.</p><p class="muted"><b>Foto ou papel no iPhone:</b> abra a foto, toque e segure sobre o texto e copie.</p><p class="muted"><b>Foto ou papel no Android:</b> abra a foto no Google Lens, toque em Texto e copie.</p></details>
+<p id="dietError" class="error" role="alert" hidden></p><div class="row formActions"><button type="button" class="accent" id="readDiet">Organizar dieta</button><button type="button" id="typeDiet">Prefiro digitar</button></div></div>
+<div id="dietReview" hidden><h2 tabindex="-1">Confira antes de salvar</h2><p class="muted" id="dietFound"></p>
+<label class="field formActions" id="dietDayBox" hidden>Sua dieta muda conforme o dia. Qual você quer usar?<select id="dietDay"></select></label>
+<div id="dietMeals" class="formActions"></div><button type="button" id="dietAdd">Adicionar refeição</button>
+<h3 class="formActions">Metas por dia</h3><p class="muted">Se a sua dieta não informa, deixe em branco.</p><div class="fields formActions"><label class="field">Calorias (kcal)<input id="dietKcal" type="number" min="1" max="99999" inputmode="numeric"></label><label class="field">Proteína (g)<input id="dietProtein" type="number" min="1" max="9999" inputmode="numeric"></label><label class="field full">Água (litros ou mL)<input id="dietWater" type="text" inputmode="decimal" maxlength="14" placeholder="Ex.: 2,5 ou 2500"></label></div>
+<label class="field formActions">Observações da dieta<textarea id="dietNotes"></textarea></label>
+<details class="profileHelp" id="dietLeftBox" hidden><summary>Linhas que ficaram de fora</summary><p class="muted noteText" id="dietLeft"></p><button type="button" class="formActions" id="dietKeepLeft">Colocar nas observações</button></details>
+<p id="dietReplace" class="muted formActions" hidden>Ao salvar, esta dieta e estas metas substituem as do seu plano atual.</p><label class="checkline"><input type="checkbox" id="dietAll" checked>Usar também nos outros dias ainda sem registro</label>
+<p id="dietSaveError" class="error" role="alert" hidden></p><div class="row formActions"><button type="submit" class="accent">Salvar dieta</button><button type="button" id="dietBack">Voltar ao texto</button></div></div></form>
 <form id="guide" class="card" novalidate hidden>
 <div class="guideTop"><p class="muted" id="guideStep" aria-live="polite"></p><button type="button" class="textBtn" id="closeGuide">Fechar</button></div><div class="progress" aria-hidden="true"><i id="guideBar"></i></div>
 <fieldset data-step="0"><legend tabindex="-1">Qual é o seu objetivo?</legend><p class="muted">As metas partem daqui.</p><div class="choices"><label class="choice"><input type="radio" name="goal" value="lose"><span><b>Emagrecer</b><small>Aos poucos, sem dieta radical</small></span></label><label class="choice"><input type="radio" name="goal" value="keep"><span><b>Manter o peso</b><small>Comer melhor e manter o equilíbrio</small></span></label><label class="choice"><input type="radio" name="goal" value="gain"><span><b>Ganhar massa</b><small>Um pouco mais de comida, junto com treino de força</small></span></label></div></fieldset>
@@ -305,7 +322,7 @@ dialog>button.wide{width:100%}
 <fieldset data-step="5" hidden><legend tabindex="-1">O que você já come?</legend><p class="muted">Escreva do seu jeito, como num dia comum. O cardápio parte daí, com porções ajustadas às suas metas. Pode deixar em branco o que não souber.</p>
 <div id="habitFields" class="choices"></div>
 <p class="subhead">Na sua rotina</p><div class="choices"><label class="choice"><input type="checkbox" name="style" value="quick"><span><b>Tenho pouco tempo para cozinhar</b></span></label><label class="choice"><input type="checkbox" name="style" value="lunchbox"><span><b>Levo marmita no almoço</b></span></label><label class="choice"><input type="checkbox" name="style" value="budget"><span><b>Preciso gastar pouco</b></span></label></div></fieldset>
-<div id="guideStop" hidden><h2 tabindex="-1">Seu plano precisa de um profissional</h2><p class="formActions" id="guideStopText"></p><p class="muted formActions">Você pode usar o app normalmente para registrar o dia e anotar em Meu plano o que o profissional orientar.</p><button type="button" class="accent formActions" id="manualPlan">Abrir Meu plano</button></div>
+<div id="guideStop" hidden><h2 tabindex="-1">Seu plano precisa de um profissional</h2><p class="formActions" id="guideStopText"></p><p class="muted formActions">Você pode usar o app normalmente para registrar o dia e trazer a dieta que o profissional passou.</p><div class="row formActions"><button type="button" class="accent" data-diet>Trazer minha dieta</button><button type="button" id="manualPlan">Abrir Meu plano</button></div></div>
 <p id="guideError" class="error" role="alert" hidden></p>
 <div class="row formActions"><button type="button" id="guideBack">Voltar</button><button type="submit" class="accent" id="guideNext">Continuar</button></div>
 </form>
@@ -326,7 +343,7 @@ dialog>button.wide{width:100%}
 </dl>
 <p class="muted">¹ Faixa estatística, não um peso ideal. ² Inclui a água dos alimentos e de todas as bebidas. Não é uma meta só de água bebida.</p>
 <p class="muted profileStatus">O gasto de manutenção combina a TMB com a atividade escolhida. Não indica calorias para perder ou ganhar peso.</p>
-<div class="row formActions"><button type="button" class="accent" id="newMenu">Sugerir cardápio</button><button type="button" data-reassess>Fazer reavaliação</button><button type="button" class="danger" id="clearProfile">Limpar cadastro</button></div>
+<div class="row formActions"><button type="button" class="accent" id="newMenu">Sugerir cardápio</button><button type="button" data-reassess>Fazer reavaliação</button><button type="button" data-diet>Trazer minha dieta</button><button type="button" class="danger" id="clearProfile">Limpar cadastro</button></div>
 </section>
 <details class="card weekly"><summary>Calculadora de macros</summary><p class="muted">Para quem já tem calorias e porcentagens definidas. Ela só converte em gramas.</p>
 <form id="macroForm"><div class="fields macroFields">
@@ -345,11 +362,11 @@ dialog>button.wide{width:100%}
 <dialog id="config" aria-labelledby="configTitle"><div class="head"><h2 id="configTitle">Configurações</h2><button type="button" class="textBtn" id="closeConfig">Fechar</button></div>
 <h3 id="themeTitle">Tema</h3><p class="muted">O claro e o escuro seguem o seu aparelho.</p><div class="themes" role="radiogroup" aria-labelledby="themeTitle"><label class="choice"><input type="radio" name="theme" value="ceu"><i class="swatch" style="--swatch:#0b63ce;--dot:#bcd9fb" aria-hidden="true"></i><b>Céu</b></label><label class="choice"><input type="radio" name="theme" value="pessego"><i class="swatch" style="--swatch:#e0695a;--dot:#fcdcd4" aria-hidden="true"></i><b>Pêssego</b></label><label class="choice"><input type="radio" name="theme" value="grafite"><i class="swatch" style="--swatch:#3a3e44;--dot:#d5d7da" aria-hidden="true"></i><b>Grafite</b></label></div>
 <h3>Reavaliação</h3><p class="muted">Atualize seus dados e receba metas e cardápio novos. Seus registros continuam salvos.</p><button type="button" class="formActions" data-reassess>Fazer reavaliação</button>
-<div id="installRow"><h3>Tela inicial</h3><p class="muted">Abra o Prato com um toque, como um aplicativo.</p><button type="button" class="formActions wideBtn" data-install>Adicionar à tela inicial</button></div>
+<div id="installRow"><h3>Tela inicial</h3><p class="muted">Abra o Diet day com um toque, como um aplicativo.</p><button type="button" class="formActions wideBtn" data-install>Adicionar à tela inicial</button></div>
 <h3>Seus registros</h3><p class="muted">Eles ficam só neste aparelho. Copie para guardar ou levar para outro lugar.</p><div class="row formActions"><button type="button" data-copy>Copiar registros</button><button type="button" data-bring>Trazer registros</button></div></dialog>
 <dialog id="installDialog" aria-labelledby="installTitle"><div class="head"><h2 id="installTitle">Adicionar à tela inicial</h2><button type="button" class="textBtn" data-close>Fechar</button></div><ol class="steps" id="installSteps"></ol><button type="button" class="accent wide" id="installFinished">Pronto, já adicionei</button></dialog>
 <dialog id="bringDialog" aria-labelledby="bringTitle"><div class="head"><h2 id="bringTitle">Trazer registros</h2><button type="button" class="textBtn" data-close>Fechar</button></div>
-<p class="muted">No Prato onde estão seus registros, abra Configurações e toque em Copiar registros. Depois, cole aqui.</p><label class="field formActions">Registros copiados<textarea id="bringText" rows="4" autocomplete="off" spellcheck="false" placeholder="Toque e segure para colar"></textarea></label><p id="bringError" class="error" role="alert" hidden></p><button type="button" class="accent wide formActions" id="bringSave">Trazer registros</button></dialog>
+<p class="muted">No Diet day onde estão seus registros, abra Configurações e toque em Copiar registros. Depois, cole aqui.</p><label class="field formActions">Registros copiados<textarea id="bringText" rows="4" autocomplete="off" spellcheck="false" placeholder="Toque e segure para colar"></textarea></label><p id="bringError" class="error" role="alert" hidden></p><button type="button" class="accent wide formActions" id="bringSave">Trazer registros</button></dialog>
 <div id="notice" class="notice" hidden><span id="noticeText" role="status" aria-live="polite"></span><button id="undo" type="button" hidden>Desfazer</button></div>
 <nav class="tabs" aria-label="Seções do painel"><div class="tabInner">
 <button type="button" data-tab="daily" aria-current="page"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></svg>Diário</button>
@@ -434,7 +451,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNotes(
 // O plano só muda ao salvar; o rascunho continua no formulário enquanto a data for a mesma.
 let planDirty=false;
 function leavePlan(){if(!planDirty)return true;if(!confirm('Há alterações no plano que não foram salvas. Descartar?'))return false;planDirty=false;return true;}
-$('settingsForm').addEventListener('input',e=>{if(e.target.id!=='menuImportText')planDirty=true;});
+$('settingsForm').addEventListener('input',()=>{planDirty=true;});
 $('cancelPlan').onclick=()=>{planDirty=false;selectTab('daily');};
 window.addEventListener('beforeunload',e=>{if(planDirty)e.preventDefault();});
 function selectDate(k){if(!validDate(k)||k===date){$('datePicker').value=date;return;}if(!flushNotes()||!leavePlan()){$('datePicker').value=date;return;}date=k;openMeals.clear();$('waterForm').hidden=true;showCalorieForm(false);render(true);}
@@ -571,13 +588,13 @@ function refreshWaterGoal(){
 }
 $('settingsForm').elements.waterGoal.addEventListener('input',refreshWaterGoal);
 function renderSettings(p){const f=$('settingsForm');for(const n of ['kcal','proteinGoal','proteinMin','proteinMax','workoutTime','workoutName'])f.elements[n].value=p[n]??'';f.elements.waterGoal.value=p.waterGoal==null?'':p.waterGoal>=1000&&p.waterGoal<20000?String(p.waterGoal/1000).replace('.',','):`${p.waterGoal} mL`;refreshWaterGoal();f.elements.useTemplate.checked=date>=civil(new Date());$('settingsError').hidden=true;$('planLinkReview').hidden=true;
-  f.elements.mealNotes.value=p.mealNotes??'';$('menuImportPanel').open=false;$('menuImportStatus').hidden=true;$('menuImportText').value='';
+  f.elements.mealNotes.value=p.mealNotes??'';$('menuImportStatus').hidden=true;
   mealEditorCount=p.meals.length;$('mealEditors').replaceChildren(...p.meals.map(makeMealEditor));renderMealEditorLimit();
 }
 function makeMealEditor(m,i){
   const d=node('details',undefined,'mealEdit');d.append(node('summary',m.name));
   const inclusion=node('label',undefined,'checkline'),check=node('input');check.type='checkbox';check.name=`enabled${i}`;check.checked=m.enabled!==false;inclusion.append(check,'Mostrar no diário');d.append(inclusion);
-  for(const [key,label,max] of [['name','Nome',65],['items','Alimentos e porções',500],['swaps','Opções de troca',500]]){const l=node('label',label,'field'),input=node(key==='name'?'input':'textarea');input.name=`${key}${i}`;input.maxLength=max;input.value=m[key];if(key==='name')input.placeholder=mealNames[i]||`Refeição ${i+1}`;l.append(input);d.append(l);}
+  for(const [key,label,max] of [['name','Nome',65],['items','Alimentos e porções',MEAL_MAX],['swaps','Opções de troca',MEAL_MAX]]){const l=node('label',label,'field'),input=node(key==='name'?'input':'textarea');input.name=`${key}${i}`;input.maxLength=max;input.value=m[key];if(key==='name')input.placeholder=mealNames[i]||`Refeição ${i+1}`;l.append(input);d.append(l);}
   return d;
 }
 function renderMealEditorLimit(){$('addMeal').disabled=mealEditorCount>=12;$('mealLimit').hidden=mealEditorCount<12;}
@@ -585,6 +602,7 @@ $('addMeal').onclick=()=>{
   if(mealEditorCount>=12)return;const i=mealEditorCount++, part=makeMealEditor({name:`Refeição ${i+1}`,items:'',swaps:''},i);part.open=true;
   $('mealEditors').append(part);renderMealEditorLimit();planDirty=true;part.querySelector('summary').focus();
 };
+const MEAL_MAX=1500, NOTES_MAX=4000;
 const normalizedHeader = value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const menuGoals=new Map([['calorias','kcal'],['agua','waterGoal'],['meta de agua','waterGoal'],['meta de proteina','proteinGoal'],['proteina minima','proteinMin'],['proteina maxima','proteinMax']]);
 // "2.000" é dois mil, não dois.
@@ -605,7 +623,7 @@ function parseMenuText(raw){
     else if(current!==null){values.set(current,`${values.get(current)}\n${line.trim()}`);}
     else if(line.trim())return {error:'Comece por um título, como “Café da manhã:” ou “Almoço:”.'};
   }
-  for(const [key,text] of values){const clean=text.trim();if(clean.length>(key==='notes'?2000:500))return {error:'Uma seção ficou longa demais. Encurte e tente novamente.'};if(clean)values.set(key,clean);else values.delete(key);}
+  for(const [key,text] of values){const clean=text.trim();if(clean.length>(key==='notes'?NOTES_MAX:MEAL_MAX))return {error:'Uma seção ficou longa demais. Encurte e tente novamente.'};if(clean)values.set(key,clean);else values.delete(key);}
   return values.size?{values}:{error:'Cole pelo menos uma seção com alimentos ou observações.'};
 }
 function stageMenu(text){
@@ -638,7 +656,6 @@ function stageMenu(text){
   status.textContent='Carregado para revisão. Nada foi salvo. Confira abaixo e, se estiver certo, toque em Salvar plano.';
   return true;
 }
-$('loadMenuText').onclick=()=>stageMenu($('menuImportText').value);
 function loadPlanLink(){
   if(!location.hash.startsWith('#plano='))return;
   const encoded=location.hash.slice(7);
@@ -669,7 +686,7 @@ $('workoutToggle').onclick=()=>change(d=>d.workout=!d.workout,day().workout?'Tre
 $('weightForm').onsubmit=e=>{e.preventDefault();const raw=e.currentTarget.elements.weight.value.trim(), value=Number(raw.replace(',','.'));const err=$('weightError');if(!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(raw)||value<=0||value>999){err.hidden=false;err.textContent='Digite o peso em kg, com até duas casas decimais.';return;}err.hidden=true;change(d=>d.weight=value,'Peso salvo.','weight');};
 $('removeWeight').onclick=()=>change(d=>d.weight=null,'Peso removido.','weight');
 $('heightForm').onsubmit=e=>{e.preventDefault();const field=e.currentTarget.elements.height,v=field.valueAsNumber;if(field.value!==''&&(!Number.isInteger(v)||v<50||v>280))return;sync();const old=data,next={...data,height:field.value===''?null:v};if(save(next)){undoState={snapshot:old,reverse:false,date,height:true};render(false);showNotice('Altura atualizada.',true);}};
-$('settingsForm').onsubmit=e=>{e.preventDefault();const f=e.currentTarget.elements,p=basePlan();for(const n of ['kcal','proteinGoal','proteinMin','proteinMax'])p[n]=f[n].value?Number(f[n].value):null;const water=parseWaterGoal(f.waterGoal.value);if(water.ml===undefined){$('settingsError').hidden=false;$('settingsError').textContent='Confira a meta de água: 3 ou 3,5 em litros; 3000 em mL.';f.waterGoal.focus();return;}p.waterGoal=water.ml;
+$('settingsForm').onsubmit=e=>{e.preventDefault();const f=e.currentTarget.elements,p=basePlan();if(day().plan.own)p.own=true;for(const n of ['kcal','proteinGoal','proteinMin','proteinMax'])p[n]=f[n].value?Number(f[n].value):null;const water=parseWaterGoal(f.waterGoal.value);if(water.ml===undefined){$('settingsError').hidden=false;$('settingsError').textContent='Confira a meta de água: 3 ou 3,5 em litros; 3000 em mL.';f.waterGoal.focus();return;}p.waterGoal=water.ml;
   if(p.proteinMax&&(!p.proteinMin||p.proteinMax<p.proteinMin)){$('settingsError').hidden=false;$('settingsError').textContent='Preencha a proteína mínima. A máxima não pode ser menor que a mínima.';$('settingsError').scrollIntoView({block:'center'});return;}
   if(p.proteinGoal&&((p.proteinMin&&p.proteinGoal<p.proteinMin)||(p.proteinMax&&p.proteinGoal>p.proteinMax))){$('settingsError').hidden=false;$('settingsError').textContent='A meta de proteína precisa ficar dentro da faixa informada.';$('settingsError').scrollIntoView({block:'center'});return;}
   p.workoutTime=f.workoutTime.value;p.workoutName=f.workoutName.value.trim();p.mealNotes=f.mealNotes.value.trim();p.meals=Array.from({length:mealEditorCount},(_,i)=>({name:f[`name${i}`].value.trim()||mealNames[i]||`Refeição ${i+1}`,items:f[`items${i}`].value.trim(),swaps:f[`swaps${i}`].value.trim(),enabled:f[`enabled${i}`].checked}));
@@ -978,7 +995,7 @@ function showStep(n,focus=true){
   if(n===5)showHabitFields();
   if(focus){guide.querySelector(`[data-step="${n}"] legend`).focus({preventScroll:true});window.scrollTo(0,0);}
 }
-function openGuide(n=0,mass){suggestion=null;fillGuide(data.profile,mass);showStep(n);renderProfile();}
+function openGuide(n=0,mass){suggestion=null;$('dietForm').hidden=true;fillGuide(data.profile,mass);showStep(n);renderProfile();}
 function guideFail(text,field){$('guideError').textContent=text;$('guideError').hidden=false;if(field)guide.elements[field].focus();return false;}
 function stopGuide(text){
   if(data.profile?.goal)text+=' Não siga o cardápio sugerido antes sem essa orientação.';closeInvite();
@@ -1034,7 +1051,7 @@ function renderInvite(){
   // Um convite por vez, para não empurrar o diário para baixo.
   const bring=needsBring(), install=!bring&&shouldAskInstall();
   $('bringCard').hidden=!bring;$('installCard').hidden=!install;
-  $('invite').hidden=bring||install||newcomer||!!data.profile?.goal||inviteAnswered();
+  $('invite').hidden=bring||install||newcomer||!!data.template.own||!!data.profile?.goal||inviteAnswered();
 }
 // ---- Tela inicial ----
 const INSTALL_KEY='prato-tela-inicial', BRING_KEY='prato-sem-registros-antigos';
@@ -1050,19 +1067,19 @@ function shouldAskInstall(){return !installed()&&(isIOS()||isAndroid())&&![civil
 function needsBring(){return installed()&&isIOS()&&!hasData()&&!readFlag(BRING_KEY);}
 function finishInstall(){writeFlag(INSTALL_KEY,'sim');$('installDialog').close();renderInvite();}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('installRow').hidden=false;});
-window.addEventListener('appinstalled',()=>{installEvent=null;finishInstall();showNotice('Prato adicionado à tela inicial.',false);});
+window.addEventListener('appinstalled',()=>{installEvent=null;finishInstall();showNotice('Diet day adicionado à tela inicial.',false);});
 const ICONS={share:'<path d="M12 15V3m-4 4 4-4 4 4M7 11H5.500v9.500h13V11H17"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',dots:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',add:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7m-3.500-3.500h7"/>'};
 function stepItem(...parts){const li=node('li');for(const x of parts){if(typeof x==='string')li.append(x);else if(x.icon){const svg=svgNode('svg',{class:'ico',viewBox:'0 0 24 24','aria-hidden':'true'});svg.innerHTML=ICONS[x.icon];li.append(svg);}else li.append(x);}return li;}
 function installSteps(){
-  if(insideApp())return [stepItem('Você abriu o Prato dentro de outro aplicativo. Toque no menu ',{icon:'more'},' desta tela.'),stepItem(`Escolha ${isIOS()?'“Abrir no Safari”':'“Abrir no Chrome”'} ou “Abrir no navegador”.`),stepItem('Lá, toque de novo em Adicionar.')];
+  if(insideApp())return [stepItem('Você abriu o Diet day dentro de outro aplicativo. Toque no menu ',{icon:'more'},' desta tela.'),stepItem(`Escolha ${isIOS()?'“Abrir no Safari”':'“Abrir no Chrome”'} ou “Abrir no navegador”.`),stepItem('Lá, toque de novo em Adicionar.')];
   if(isIOS()){
     const list=[];
     if(hasData()){const b=btn('Copiar registros');b.onclick=()=>copyData(b);const box=node('div');box.append(b);list.push(stepItem('Copie seus registros, para não começar do zero.',box));}
     list.push(stepItem('Toque em Compartilhar ',{icon:'share'},' na barra do navegador. Se não aparecer, toque antes em ',{icon:'more'},'.'),stepItem('Role a lista e toque em “Adicionar à Tela de Início” ',{icon:'add'},'.'),stepItem('Toque em “Adicionar”, no canto de cima.'));
-    list.push(stepItem(hasData()?'Abra o Prato pelo ícone novo e toque em “Trazer registros” para colar.':'Pronto. Use sempre o ícone novo, porque é nele que seus registros vão ficar.'));return list;
+    list.push(stepItem(hasData()?'Abra o Diet day pelo ícone novo e toque em “Trazer registros” para colar.':'Pronto. Use sempre o ícone novo, porque é nele que seus registros vão ficar.'));return list;
   }
   if(isAndroid())return [stepItem('Toque no menu do navegador ',{icon:'dots'},', no canto da tela.'),stepItem('Toque em “Adicionar à tela inicial” ou “Instalar aplicativo” ',{icon:'add'},'.'),stepItem('Confirme em “Adicionar” ou “Instalar”.'),stepItem('Pronto. Seus registros continuam os mesmos.')];
-  return [stepItem('Abra o menu do navegador.'),stepItem('Procure “Instalar Prato” ou “Adicionar à tela inicial” e confirme.')];
+  return [stepItem('Abra o menu do navegador.'),stepItem('Procure “Instalar Diet day” ou “Adicionar à tela inicial” e confirme.')];
 }
 async function startInstall(){
   $('config').close();
@@ -1099,7 +1116,7 @@ for(const b of document.querySelectorAll('[data-bring]'))b.onclick=()=>{$('confi
 $('bringSkip').onclick=()=>{writeFlag(BRING_KEY,'sim');renderInvite();};
 $('bringSave').onclick=()=>{
   const next=readCopy($('bringText').value);
-  if(!next){$('bringError').hidden=false;$('bringError').textContent='Não reconhecemos esse texto. Volte ao Prato de origem, toque em Copiar registros e cole tudo aqui.';return;}
+  if(!next){$('bringError').hidden=false;$('bringError').textContent='Não reconhecemos esse texto. Volte ao Diet day de origem, toque em Copiar registros e cole tudo aqui.';return;}
   if(!flushNotes()||!leavePlan())return;sync();
   if(hasData()&&!confirm('Já existem registros aqui. Eles serão substituídos pelos copiados. Continuar?'))return;
   const old=data;if(!save(next))return;
@@ -1111,7 +1128,7 @@ $('editAnswers').onclick=()=>{const p=suggestion.profile;suggestion=null;if(guid
 function showSuggestion(p){
   const next=buildMenu(p);
   if(next.meals.some(m=>!m.options.length)){guideFail('Não achamos opções suficientes com essas restrições. Desmarque algum item de “Não gosto de”.');return;}
-  suggestion=next;guide.hidden=true;$('suggestAll').checked=true;renderProfile();renderSuggestion();window.scrollTo(0,0);$('suggestTitle').focus({preventScroll:true});
+  suggestion=next;guide.hidden=true;$('dietForm').hidden=true;$('suggestAll').checked=true;renderProfile();renderSuggestion();window.scrollTo(0,0);$('suggestTitle').focus({preventScroll:true});
 }
 function renderSuggestion(){
   const {goal,meals,profile:p}=suggestion;
@@ -1132,13 +1149,14 @@ function renderSuggestion(){
   const low=[];if(t.kcal<goal.kcal*.93)low.push('Este cardápio fica abaixo da sua meta de calorias. Aumente as porções conforme a fome ou inclua mais um lanche.');if(t.protein<goal.protein*.88)low.push(`Com as suas restrições, este cardápio fica abaixo da meta de ${fmt(goal.protein)} g de proteína. Um nutricionista pode ajudar a completar.`);if(p.diet==='vegan')low.push('Na alimentação vegana, a vitamina B12 costuma precisar de suplemento. Confirme com um profissional.');
   $('suggestLow').hidden=!low.length;$('suggestLow').textContent=low.join(' ');
   const now=(data.days[civil(new Date())]?.plan||data.template);$('suggestReplace').hidden=!(now.kcal||now.meals.some(m=>m.items));
+  $('suggestReplace').textContent=now.own?'Atenção: ao salvar, este cardápio substitui a dieta que você trouxe.':'Ao salvar, este cardápio e estas metas substituem os do seu plano atual.';
 }
 $('saveSuggestion').onclick=()=>{
   if(!suggestion||!flushNotes()||!leavePlan())return;
   const {profile:p,goal,meals}=suggestion;date=civil(new Date());openMeals.clear();
   const ok=change((d,next)=>{
     const marked=new Set(d.plan.meals.filter((m,i)=>d.done[i]).map(m=>normalizedHeader(m.name)));
-    const plan={...clone(d.plan),kcal:goal.kcal,proteinGoal:goal.protein,proteinMin:null,proteinMax:null,waterGoal:goal.water,meals:meals.map(m=>({name:m.name,items:menuText(m.options[m.at],p),swaps:m.options.length>1?menuText(m.options[(m.at+1)%m.options.length],p):'',enabled:true}))};
+    const plan={...clone(d.plan),own:undefined,kcal:goal.kcal,proteinGoal:goal.protein,proteinMin:null,proteinMax:null,waterGoal:goal.water,meals:meals.map(m=>({name:m.name,items:menuText(m.options[m.at],p),swaps:m.options.length>1?menuText(m.options[(m.at+1)%m.options.length],p):'',enabled:true}))};
     d.plan=plan;d.done=Object.fromEntries(plan.meals.map((m,i)=>[i,marked.has(normalizedHeader(m.name))]));
     next.profile=p;if($('suggestAll').checked)next.template=clone(plan);
   },'Plano salvo.');
@@ -1146,14 +1164,156 @@ $('saveSuggestion').onclick=()=>{
 };
 function latestWeight(){const today=civil(new Date()), k=Object.keys(data.days).filter(k=>k<=today&&Number.isFinite(data.days[k].weight)).sort().pop();return k?{key:k,value:data.days[k].weight}:null;}
 function renderRecalc(){
-  const p=data.profile, last=latestWeight(), show=!!(p?.goal&&last&&last.key>=(p.date||'')&&Math.abs(last.value-p.mass)>=1&&guide.hidden&&!suggestion);
+  const p=data.profile, last=latestWeight(), show=!!(p?.goal&&!data.template.own&&last&&last.key>=(p.date||'')&&Math.abs(last.value-p.mass)>=1&&guide.hidden&&!suggestion&&$('dietForm').hidden);
   for(const box of document.querySelectorAll('[data-recalc]')){box.hidden=!show;if(!show){box.replaceChildren();continue;}
     const b=btn('Recalcular plano','accent');b.onclick=()=>{selectTab('profile');if(tab==='profile')openGuide(1,last.value);};
     box.replaceChildren(node('p',`Seu peso passou de ${fmt(p.mass,1)} para ${fmt(last.value,1)} kg. Suas metas podem ter mudado.`),b);}
 }
+/* ---- Trazer uma dieta pronta ----
+   Separa um texto livre por refeições. O que não for reconhecido aparece para a pessoa, nunca some calado. */
+function parseDiet(raw,pick=0){
+  const fold=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const TIME='(?:as\\s*)?\\d{1,2}\\s*(?:h(?:oras|rs|s)?\\s*(?:\\d{2})?(?:\\s*min)?|:\\s*\\d{2}\\s*(?:h(?:oras|rs|s)?)?)(?![a-z0-9])';
+  const SPAN=`${TIME}(?:\\s*(?:as|a|ate|e|ou|-|–)\\s*${TIME})?`;
+  const NAMES=[['desjejum|cafe da manha|cafe','Café da manhã'],['colacao|lanche\\s*\\(?(?:da\\s+|de\\s+)?manha\\)?','Lanche da manhã'],['almoco','Almoço'],['lanche\\s*\\(?(?:da\\s+|de\\s+)?tarde\\)?|merenda','Lanche da tarde'],['jantar|janta','Jantar'],['lanche\\s*\\(?(?:da\\s+|de\\s+)?noite\\)?|ceia','Ceia'],['pre[ -]?treino','Pré-treino'],['pos[ -]?treino','Pós-treino'],['(?:refeicao|lanche)\\s*\\d{1,2}|\\d{1,2}\\s*[ªºao]?\\s*(?:refeicao|lanche)',null],['lanche','Lanche']];
+  const ONE=NAMES.map(x=>x[0]).join('|');
+  const HEAD=new RegExp(`^[^a-z0-9]*(?:\\d{1,2}\\s*[.)]\\s*)?(?:${SPAN}[^a-z0-9]*)?(${ONE})(?:\\s*(?:/|e|ou)\\s*(${ONE}))?(?![a-z0-9])`);
+  const DAYS='(?:segunda|terca|quarta|quinta|sexta)(?:[ -]feiras?)?s?|sabados?|domingos?|fim de semana|finais de semana|dias uteis';
+  const DAY=new RegExp(`^[^a-z0-9]*((?:${DAYS})(?:\\s*(?:,|/|e|a|ate)\\s*(?:${DAYS}))*|(?:dia|cardapio)\\s*\\d{1,2})[^a-z0-9]*$`);
+  const title=(t,key)=>{for(const [re,name] of NAMES)if(new RegExp(`^(?:${re})$`).test(key))return name||t.trim().replace(/^./,c=>c.toUpperCase());};
+  const lines=raw.normalize('NFC').replace(/\r\n?/g,'\n').replace(/[*_\u200b-\u200f\ufeff]/g,'').replace(/[\t\u00a0]+/g,' ').split('\n').map(x=>x.trim()).filter(x=>x&&!/^(?:p[aá]g(?:ina)?\.?\s*)?\d+(?:\s*(?:\/|de)\s*\d+)?$/i.test(x));
+  const chunks=[{name:'',lines:[]}];
+  for(const line of lines){if(DAY.test(fold(line)))chunks.push({name:line.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,''),lines:[]});else chunks.at(-1).lines.push(line);}
+  const head=chunks.shift(), days=chunks.filter(c=>c.lines.length);
+  const number=t=>Number(/^\d{1,3}(?:\.\d{3})+$/.test(t)?t.replace(/\./g,''):t.replace(',','.'));
+  const read=list=>{
+    const meals=[], goals={}, notes=[], left=[];let now=[], mode='left';
+    const put=line=>{const text=line.replace(/^[^\p{L}\d(½¼¾⅓⅔]+/u,'').trim();if(!text)return;if(mode==='notes')notes.push(text);else if(mode==='left')left.push(text);else for(const m of now)m[mode].push(text);};
+    // Metas do dia. Dentro de uma refeição só valem se o texto disser que são do dia.
+    const goal=line=>{
+      const t=fold(line), inMeal=['items','swaps'].includes(mode), daily=/\b(?:vet|meta|diari[oa]s?|dia|valor energetico)\b/.test(t);let hit=false;
+      for(const part of t.split(/[|;•]/)){
+        let m=part.match(/(\d{1,2}\.\d{3}|\d{3,5})(?:,\d+)?\s*(?:kcal|calorias|cal)\b/)||part.match(/\b(?:vet|calorias|kcal|valor energetico(?: total)?|energia)\D{0,12}(\d{1,2}\.\d{3}|\d{3,5})(?:,\d+)?\s*(?:$|por dia|\/)/);
+        if(m&&(!inMeal||daily||(/\btotal\b/.test(part)&&number(m[1])>=1200))){const v=Math.round(number(m[1]));if(v>=800&&v<=8000&&!goals.kcal){goals.kcal=v;hit=true;}}
+        m=part.match(/^[^a-z0-9]*(?:meta de |total de )?(?:proteinas?|ptn|prot)(?: totais| total| diarias?| por dia)?\s*[:=–-]?\s*(\d{2,3})(?:,\d+)?\s*g(?:ramas)?\b(.*)$/);
+        if(m&&(!inMeal||daily)&&!goals.protein&&!/[a-z]{3,}/.test(m[2].replace(/por dia|kcal|dia|\bde\b|do vet/g,''))){goals.protein=Number(m[1]);hit=true;}
+        m=/\bagua\b|hidric|hidrata/.test(part)&&part.match(/(\d+(?:[.,]\d+)?)\s*(litros?|lts?|l|ml)\b/);
+        if(m&&!goals.water&&(!inMeal||daily)){const v=Math.round(number(m[1])*(m[2]==='ml'?1:1000));if(v>=1000&&v<=8000){goals.water=v;hit=true;}}
+      }
+      return hit;
+    };
+    const body=line=>{
+      const t=fold(line).replace(/^[^a-z0-9]+/,''), from=line.length-t.length, inMeal=now.length>0;let m;
+      if(inMeal&&(m=t.match(/^(?:opcao|opc|sugestao)\s*(\d{1,2}|[a-e])\b\s*[:.)–-]*\s*/))){
+        const first=['1','a'].includes(m[1]);mode=first?'items':'swaps';const rest=line.slice(from+m[0].length).trim();
+        if(first){if(rest)put(rest);}else put(`Opção ${m[1].toUpperCase()}${rest?`: ${rest}`:':'}`);return;
+      }
+      if(/^lista de (?:substituic|troca|equival)/.test(t)){now=[];mode='notes';put(line);return;}
+      if(inMeal&&(m=t.match(/^(?:substituic(?:ao|oes)|substitutos?|trocas?|opcoes(?: de (?:troca|substituicao))?|pode (?:ser )?(?:trocar|substituir|substituido)(?: por)?)\s*(?::|$)\s*/))){mode='swaps';const rest=line.slice(from+m[0].length);if(rest)put(rest);return;}
+      if(inMeal&&/^ou[^a-z0-9]*$/.test(t)){mode='swaps';if(now.some(x=>x.swaps.length))put('ou');return;}
+      if((m=t.match(/^(obs|observac(?:ao|oes)|orientac(?:ao|oes)|recomendac(?:ao|oes)|dicas|importante|suplementac(?:ao|oes)|suplementos?|hidratacao)(?: (?:gerais|geral|nutricionais|importantes|finais|do cardapio|da dieta))?\s*(?:[:.–-]|$)\s*/))){
+        const rest=line.slice(from+m[0].length);
+        // "Obs:" no meio da refeição fala daquela refeição.
+        if(inMeal&&/^(?:obs|observacao|importante)$/.test(m[1])&&rest){put(line);return;}
+        goal(line);now=[];mode='notes';if(/^(?:obs|orient|recom)/.test(m[1])){if(rest)put(rest);}else put(line);return;
+      }
+      const hit=goal(line);
+      if(hit&&mode!=='notes')return;
+      put(line);
+    };
+    for(const line of list){
+      const t=fold(line), m=t.match(HEAD);let done=false;
+      if(m){
+        const after=line.slice(m[0].length), tail=fold(after).match(new RegExp(`^(?:\\s*[-–|,]?\\s*[(\\[]?\\s*(?:por volta d[aeo]s?\\s*)?${SPAN}\\s*[)\\]]?)?(?:\\s*[-–|,]?\\s*[(\\[]?\\s*\\d+(?:[.,]\\d+)?\\s*kcal\\s*[)\\]]?)?`));
+        let rest=after.slice(tail[0].length);const sep=rest.match(/^\s*(?:[:|–-]+\s*|(?=\((?!\s*(?:opcao|sugestao))))/i), timed=/\d/.test(tail[0])||new RegExp(`^[^a-z0-9]*${SPAN}`).test(t), option=/^\s*[(]?(?:opcao|sugestao)\b/.test(fold(rest));
+        const bare=m[1]==='cafe'&&!timed&&(meals.length>0||!sep)&&rest.trim();
+        if(!bare&&(!rest.trim()||sep||timed||option)){
+          if(sep)rest=rest.slice(sep[0].length);
+          now=[];mode='items';
+          for(const x of [m[1],m[2]].filter(Boolean)){
+            const at=t.indexOf(x), name=title(line.slice(at,at+x.length),x);let meal=meals.find(y=>y.name===name);
+            // Refeição repetida vira opção de troca, para não apagar a primeira.
+            if(meal&&meal.items.length){mode='swaps';if(meal.swaps.length&&!option)meal.swaps.push('ou');}
+            if(!meal)meals.push(meal={name,items:[],swaps:[]});now.push(meal);
+          }
+          if(rest.trim())body(rest.replace(/^\s*[(]?|[)]\s*$/g,option?'':'$&').trim());done=true;
+        }
+      }
+      if(!done)body(line);
+    }
+    return {goals,left,notes:notes.join('\n'),meals:meals.map(m=>({name:m.name,items:m.items.join('\n'),swaps:m.swaps.join('\n')})).filter(m=>m.items||m.swaps)};
+  };
+  if(!days.length)return {...read(head.lines),days:[]};
+  const all=days.map(d=>read([...head.lines,...d.lines])), one=all[pick]||all[0];
+  return {...one,goals:Object.assign({},...all.map(x=>x.goals),one.goals),notes:one.notes||all.at(-1).notes,days:days.map(d=>d.name)};
+}
+const diet=$('dietForm');
+function dietPage(review){
+  $('dietPaste').hidden=review;$('dietReview').hidden=!review;$('dietError').hidden=true;$('dietSaveError').hidden=true;
+  $('dietStep').textContent=review?'Passo 2 de 2':'Passo 1 de 2';renderProfile();window.scrollTo(0,0);
+  $(review?'dietReview':'dietPaste').querySelector('h2').focus({preventScroll:true});
+}
+function openDiet(){
+  if(!leavePlan())return;selectTab('profile');if(tab!=='profile')return;
+  suggestion=null;guide.hidden=true;diet.hidden=false;$('dietAll').checked=true;$('dietText').value='';dietPage(false);
+}
+function dietMeal(m){
+  const box=node('div',undefined,'dietMeal'), field=(label,key,tag)=>{const l=node('label',label,'field'), x=node(tag);x.dataset.key=key;x.value=m[key];l.append(x);return l;};
+  const name=field('Refeição','name','input');name.lastChild.maxLength=65;
+  const items=field('Alimentos e porções','items','textarea');items.lastChild.rows=Math.min(10,Math.max(3,m.items.split('\n').length+1));
+  const swaps=node('details');swaps.append(node('summary','Opções de troca'),field('O que pode entrar no lugar','swaps','textarea'));swaps.open=!!m.swaps;
+  const remove=btn('Remover refeição','textBtn');remove.onclick=()=>{box.remove();dietLimit();};
+  box.append(name,items,swaps,remove);return box;
+}
+function dietLimit(){$('dietAdd').disabled=$('dietMeals').children.length>=12;}
+function fillDiet(r,typed){
+  $('dietMeals').replaceChildren(...r.meals.map(dietMeal));dietLimit();
+  $('dietKcal').value=r.goals.kcal??'';$('dietProtein').value=r.goals.protein??'';$('dietWater').value=r.goals.water?`${r.goals.water} mL`:'';$('dietNotes').value=r.notes;
+  $('dietLeftBox').hidden=!r.left.length;$('dietLeft').textContent=r.left.join('\n');
+  $('dietFound').textContent=typed?'Preencha as refeições como na sua dieta. As que ficarem vazias não entram.':`Encontramos ${r.meals.length===1?'1 refeição':`${r.meals.length} refeições`}. Compare com a sua dieta e corrija o que precisar.`;
+  const now=data.days[civil(new Date())]?.plan||data.template;$('dietReplace').hidden=!(now.kcal||now.meals.some(m=>m.items));
+}
+function readDietText(pick){
+  const r=parseDiet($('dietText').value,pick);
+  if(!r.meals.length){$('dietError').hidden=false;$('dietError').textContent=$('dietText').value.trim()?'Não achamos os nomes das refeições. Escreva o nome antes de cada uma, como “Café da manhã” ou “Almoço”, ou escolha “Prefiro digitar”.':'Cole o texto da sua dieta para continuar.';return false;}
+  $('dietDayBox').hidden=r.days.length<2;fillDiet(r);return r;
+}
+for(const b of document.querySelectorAll('[data-diet]'))b.onclick=openDiet;
+$('readDiet').onclick=()=>{
+  const r=readDietText(0);if(!r)return;
+  $('dietDay').replaceChildren(...r.days.map((d,i)=>{const o=node('option',d);o.value=i;return o;}));dietPage(true);
+};
+$('dietDay').onchange=()=>readDietText(Number($('dietDay').value));
+$('typeDiet').onclick=()=>{$('dietDayBox').hidden=true;fillDiet({meals:['Café da manhã','Almoço','Lanche da tarde','Jantar'].map(name=>({name,items:'',swaps:''})),goals:{},notes:'',left:[]},true);dietPage(true);};
+$('dietAdd').onclick=()=>{const box=dietMeal({name:'',items:'',swaps:''});$('dietMeals').append(box);dietLimit();box.querySelector('input').focus();};
+$('dietKeepLeft').onclick=()=>{$('dietNotes').value=[$('dietNotes').value.trim(),$('dietLeft').textContent].filter(Boolean).join('\n');$('dietLeftBox').hidden=true;};
+$('dietBack').onclick=()=>dietPage(false);
+$('closeDiet').onclick=()=>{diet.hidden=true;renderProfile();window.scrollTo(0,0);};
+diet.onsubmit=e=>{
+  e.preventDefault();if($('dietReview').hidden){$('readDiet').click();return;}
+  const fail=(text,x)=>{$('dietSaveError').hidden=false;$('dietSaveError').textContent=text;x?.focus();};
+  const boxes=[...$('dietMeals').children].map(b=>Object.fromEntries([...b.querySelectorAll('[data-key]')].map(x=>[x.dataset.key,x]))).filter(b=>b.items.value.trim()||b.swaps.value.trim());
+  if(!boxes.length)return fail('Preencha pelo menos uma refeição.');
+  if(boxes.length>12)return fail('O plano comporta até 12 refeições. Junte ou remova algumas.');
+  for(const b of boxes){
+    if(!b.name.value.trim())return fail('Dê um nome para cada refeição.',b.name);
+    for(const k of ['items','swaps'])if(b[k].value.trim().length>MEAL_MAX)return fail(`${b.name.value.trim()}: o texto passou de ${fmt(MEAL_MAX)} letras. Encurte ou passe uma parte para as observações.`,b[k]);
+  }
+  if($('dietNotes').value.trim().length>NOTES_MAX)return fail(`As observações passaram de ${fmt(NOTES_MAX)} letras. Deixe só o que você consulta no dia a dia.`,$('dietNotes'));
+  const goal=(id,max)=>{const x=$(id);if(x.value===''&&!x.validity.badInput)return null;const v=x.valueAsNumber;return Number.isInteger(v)&&v>0&&v<=max?v:undefined;};
+  const kcal=goal('dietKcal',99999), proteinGoal=goal('dietProtein',9999), water=parseWaterGoal($('dietWater').value);
+  if(kcal===undefined)return fail('Confira a meta de calorias.',$('dietKcal'));if(proteinGoal===undefined)return fail('Confira a meta de proteína.',$('dietProtein'));if(water.ml===undefined)return fail('Confira a meta de água: 2,5 em litros ou 2500 em mL.',$('dietWater'));
+  if(!flushNotes())return;date=civil(new Date());openMeals.clear();
+  const ok=change((d,next)=>{
+    const marked=new Set(d.plan.meals.filter((m,i)=>d.done[i]).map(m=>normalizedHeader(m.name)));
+    const plan={...clone(d.plan),own:true,kcal,proteinGoal,proteinMin:null,proteinMax:null,waterGoal:water.ml,mealNotes:$('dietNotes').value.trim(),meals:boxes.map(b=>({name:b.name.value.trim(),items:b.items.value.trim(),swaps:b.swaps.value.trim(),enabled:true}))};
+    d.plan=plan;d.done=Object.fromEntries(plan.meals.map((m,i)=>[i,marked.has(normalizedHeader(m.name))]));if($('dietAll').checked)next.template=clone(plan);
+  },'Dieta salva.');
+  if(ok){diet.hidden=true;selectTab('daily');}
+};
 function renderProfile(){
-  const record=data.profile, busy=!guide.hidden||!!suggestion;
-  $('planIntro').hidden=busy||!!record;$('suggestion').hidden=!suggestion;$('profileResults').hidden=busy||!record;renderRecalc();
+  const record=data.profile, busy=!guide.hidden||!!suggestion||!$('dietForm').hidden;
+  $('planIntro').hidden=busy||!!record;$('dietIntro').hidden=busy||!!record;$('suggestion').hidden=!suggestion;$('profileResults').hidden=busy||!record;renderRecalc();
   if(!record)return;
   $('newMenu').textContent=record.goal?'Sugerir cardápio':'Completar e sugerir cardápio';
   const q=profileCalc(record);$('reeOut').textContent=`${fmt(q.ree)} kcal/dia`;$('maintenanceOut').textContent=`${fmt(q.maintenance)} kcal/dia`;$('bmiOut').textContent=`${fmt(q.bmi,1)} kg/m²`;
