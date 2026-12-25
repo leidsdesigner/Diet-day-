@@ -81,6 +81,7 @@ button,input,textarea,.datewrap,.todayBtn,.gearBtn,.datebar button{background:#1
 <section id="settings" aria-labelledby="settingsTitle" hidden>
 <h2 class="tabheading" id="settingsTitle">Meu plano</h2>
 <p class="muted kcalReview" id="kcalReview" hidden></p><form id="settingsForm">
+<section class="card" id="planLinkReview" aria-labelledby="planLinkTitle" hidden><h2 id="planLinkTitle">Cardápio pronto para salvar</h2><p class="muted" id="planLinkStatus" role="status"></p><div class="row formActions" id="planLinkActions"><button class="accent" type="submit" id="saveLinkedPlan">Salvar plano</button></div></section>
 <section class="card"><div class="head"><div><h2>Metas e treino</h2><p class="muted">Preencha só o que quiser acompanhar. Salva para a data escolhida.</p></div></div><div class="fields">
 <label class="field">Calorias (kcal)<input name="kcal" type="number" min="1" max="99999" inputmode="numeric"></label><label class="field">Meta de água<input name="waterGoal" type="text" inputmode="decimal" maxlength="14" placeholder="Ex.: 3,5 ou 3000" aria-describedby="waterGoalExample waterGoalPreview"><small id="waterGoalExample">3 ou 3,5 em litros; 3000 em mL.</small><small id="waterGoalPreview" aria-live="polite" hidden></small></label>
 <label class="field full">Meta de proteína (g)<input name="proteinGoal" type="number" min="1" max="9999" inputmode="numeric" placeholder="Opcional"></label><label class="field">Proteína mínima (g)<input name="proteinMin" type="number" min="1" max="9999" inputmode="numeric"></label><label class="field">Proteína máxima (g), se houver<input name="proteinMax" type="number" min="1" max="9999" inputmode="numeric"></label>
@@ -289,7 +290,7 @@ function refreshWaterGoal(){
   out.hidden=!v.trim();out.textContent=parsed.ml?`Meta: ${fmt(parsed.ml/1000,3)} L (${fmt(parsed.ml)} mL)`:'Digite, por exemplo, 3, 3,5 ou 3000.';
 }
 $('settingsForm').elements.waterGoal.addEventListener('input',refreshWaterGoal);
-function renderSettings(p){const f=$('settingsForm');for(const n of ['kcal','proteinGoal','proteinMin','proteinMax','workoutTime','workoutName'])f.elements[n].value=p[n]??'';f.elements.waterGoal.value=p.waterGoal==null?'':p.waterGoal>=1000&&p.waterGoal<20000?String(p.waterGoal/1000).replace('.',','):`${p.waterGoal} mL`;refreshWaterGoal();f.elements.useTemplate.checked=false;$('settingsError').hidden=true;$('kcalReview').hidden=true;
+function renderSettings(p){const f=$('settingsForm');for(const n of ['kcal','proteinGoal','proteinMin','proteinMax','workoutTime','workoutName'])f.elements[n].value=p[n]??'';f.elements.waterGoal.value=p.waterGoal==null?'':p.waterGoal>=1000&&p.waterGoal<20000?String(p.waterGoal/1000).replace('.',','):`${p.waterGoal} mL`;refreshWaterGoal();f.elements.useTemplate.checked=false;$('settingsError').hidden=true;$('kcalReview').hidden=true;$('planLinkReview').hidden=true;
   f.elements.mealNotes.value=p.mealNotes??'';$('menuImportPanel').open=false;$('menuImportStatus').hidden=true;$('menuImportText').value='';
   mealEditorCount=p.meals.length;$('mealEditors').replaceChildren(...p.meals.map(makeMealEditor));renderMealEditorLimit();
 }
@@ -318,24 +319,24 @@ function parseMenuText(raw){
   for(const [key,text] of values){const clean=text.trim();if(clean.length>(key==='notes'?2000:500))return {error:'Uma seção ficou longa demais. Encurte e tente novamente.'};if(clean)values.set(key,clean);else values.delete(key);}
   return values.size?{values}:{error:'Cole pelo menos uma seção com alimentos ou observações.'};
 }
-$('loadMenuText').onclick=()=>{
-  const status=$('menuImportStatus'), outcome=parseMenuText($('menuImportText').value), f=$('settingsForm').elements;
+function stageMenu(text){
+  const status=$('menuImportStatus'), outcome=parseMenuText(text), f=$('settingsForm').elements;
   status.hidden=false;
-  if(outcome.error){status.textContent=outcome.error;return;}
+  if(outcome.error){status.textContent=outcome.error;return false;}
   const updates=[];
   for(const [key,text] of outcome.values){
     if(key==='notes'){updates.push({key,text});continue;}
     if(typeof key==='string'){
       const unit=key==='kcal'?'kcal':'g', limit=key==='kcal'?99999:9999;
       const value=key==='waterGoal'?parseWaterGoal(text).ml:Number(text.replace(new RegExp(`\\s*${unit}$`,'i'),'').trim());
-      if(!Number.isInteger(value)||value<=0||value>(key==='waterGoal'?99999:limit)){status.textContent='Uma meta está inválida. Confira as unidades e tente novamente.';return;}
+      if(!Number.isInteger(value)||value<=0||value>(key==='waterGoal'?99999:limit)){status.textContent='Uma meta está inválida. Confira as unidades e tente novamente.';return false;}
       updates.push({key,text:key==='waterGoal'?text:String(value)});continue;
     }
     const normalized=normalizedHeader(mealNames[key]);let index=-1;
     for(let i=0;i<mealEditorCount;i++)if(normalizedHeader(f[`name${i}`].value)===normalized){index=i;break;}
     updates.push({key,text,index});
   }
-  if(mealEditorCount+updates.filter(x=>x.index===-1).length>12){status.textContent='Não há espaço para todas as refeições. Ajuste as refeições existentes primeiro.';return;}
+  if(mealEditorCount+updates.filter(x=>x.index===-1).length>12){status.textContent='Não há espaço para todas as refeições. Ajuste as refeições existentes primeiro.';return false;}
   for(const item of updates){
     if(item.key==='notes'){f.mealNotes.value=item.text;continue;}
     if(typeof item.key==='string'){f[item.key].value=item.text;continue;}
@@ -346,7 +347,28 @@ $('loadMenuText').onclick=()=>{
   }
   renderMealEditorLimit();refreshWaterGoal();
   status.textContent='Carregado para revisão. Nada foi salvo. Confira abaixo e, se estiver certo, toque em Salvar plano.';
-};
+  return true;
+}
+$('loadMenuText').onclick=()=>stageMenu($('menuImportText').value);
+function loadPlanLink(){
+  if(!location.hash.startsWith('#plano='))return;
+  const encoded=location.hash.slice(7);
+  history.replaceState(history.state,'',location.pathname+location.search);
+  if(tab==='settings')renderSettings(day().plan);else selectTab('settings');
+  const box=$('planLinkReview'), actions=$('planLinkActions'), title=$('planLinkTitle'), status=$('planLinkStatus');
+  box.hidden=false;actions.hidden=true;
+  title.textContent='Não foi possível abrir o cardápio';status.textContent='Nada foi alterado. Confira se você abriu o link inteiro.';
+  if(!/^[A-Za-z0-9_-]{1,8192}$/.test(encoded))return;
+  let text;
+  try{text=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));}catch{return;}
+  if(text.length>5000)return;
+  if(!stageMenu(text)){status.textContent=$('menuImportStatus').textContent+' Nada foi salvo.';return;}
+  $('settingsForm').elements.useTemplate.checked=true;
+  title.textContent='Cardápio pronto para salvar';
+  status.textContent='Confira as refeições e metas abaixo. Ao salvar, o plano vale para a data acima e para os dias ainda sem registros. Você pode desmarcar essa opção no fim da tela.';
+  actions.hidden=false;
+}
+window.addEventListener('hashchange',loadPlanLink);
 $('prev').onclick=()=>selectDate(add(date,-1));$('next').onclick=()=>selectDate(add(date,1));$('goToday').onclick=()=>selectDate(civil(new Date()));$('datePicker').onchange=e=>{if(validDate(e.target.value))selectDate(e.target.value);else e.target.value=date;};
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>selectTab(b.dataset.tab);
 for(const b of document.querySelectorAll('[data-water]'))b.onclick=()=>{const amount=Number(b.dataset.water);if(day().water+amount>99999){showNotice('Confira o total de água.',false);return;}change(d=>{d.water+=amount;d.waterLogged=true;},`${amount} mL adicionados.`,'water');};
@@ -359,8 +381,8 @@ $('weightForm').onsubmit=e=>{e.preventDefault();const raw=e.currentTarget.elemen
 $('removeWeight').onclick=()=>change(d=>d.weight=null,'Peso removido.','weight');
 $('heightForm').onsubmit=e=>{e.preventDefault();const field=e.currentTarget.elements.height,v=field.valueAsNumber;if(field.value!==''&&(!Number.isInteger(v)||v<50||v>280))return;const old=data,next={...data,height:field.value===''?null:v};if(save(next)){undoState={snapshot:old,reverse:false,date,height:true};render(false);showNotice('Altura atualizada.',true);}};
 $('settingsForm').onsubmit=e=>{e.preventDefault();const f=e.currentTarget.elements,p=basePlan();for(const n of ['kcal','proteinGoal','proteinMin','proteinMax'])p[n]=f[n].value?Number(f[n].value):null;const water=parseWaterGoal(f.waterGoal.value);if(water.ml===undefined){$('settingsError').hidden=false;$('settingsError').textContent='Confira a meta de água: 3 ou 3,5 em litros; 3000 em mL.';f.waterGoal.focus();return;}p.waterGoal=water.ml;
-  if(p.proteinMax&&(!p.proteinMin||p.proteinMax<p.proteinMin)){$('settingsError').hidden=false;$('settingsError').textContent='Preencha a proteína mínima. A máxima não pode ser menor que a mínima.';return;}
-  if(p.proteinGoal&&((p.proteinMin&&p.proteinGoal<p.proteinMin)||(p.proteinMax&&p.proteinGoal>p.proteinMax))){$('settingsError').hidden=false;$('settingsError').textContent='A meta de proteína precisa ficar dentro da faixa informada.';return;}
+  if(p.proteinMax&&(!p.proteinMin||p.proteinMax<p.proteinMin)){$('settingsError').hidden=false;$('settingsError').textContent='Preencha a proteína mínima. A máxima não pode ser menor que a mínima.';$('settingsError').scrollIntoView({block:'center'});return;}
+  if(p.proteinGoal&&((p.proteinMin&&p.proteinGoal<p.proteinMin)||(p.proteinMax&&p.proteinGoal>p.proteinMax))){$('settingsError').hidden=false;$('settingsError').textContent='A meta de proteína precisa ficar dentro da faixa informada.';$('settingsError').scrollIntoView({block:'center'});return;}
   p.workoutTime=f.workoutTime.value;p.workoutName=f.workoutName.value.trim();p.mealNotes=f.mealNotes.value.trim();p.meals=Array.from({length:mealEditorCount},(_,i)=>({name:f[`name${i}`].value.trim()||mealNames[i]||`Refeição ${i+1}`,items:f[`items${i}`].value.trim(),swaps:f[`swaps${i}`].value.trim(),enabled:f[`enabled${i}`].checked}));
   if(change((d,next)=>{d.plan=p;if(f.useTemplate.checked)next.template=clone(p);},'Plano salvo.'))selectTab('daily');
 };
@@ -402,7 +424,7 @@ $('macroForm').onsubmit=e=>{
   $('macroError').hidden=true;$('macroResult').hidden=false;
   $('macroResult').textContent=`Por dia: ${fmt(k*p/400,1)} g de proteína · ${fmt(k*c/400,1)} g de carboidrato · ${fmt(k*g/900,1)} g de gordura.`;
 };
-render(true);
+render(true);loadPlanLink();
 </script>
 </body>
 </html>
